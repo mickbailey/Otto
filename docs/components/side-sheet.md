@@ -27,7 +27,17 @@ Don't use it:
 
 | Variant | Description |
 | --- | --- |
-| **Default** | 480px, full height |
+| **Regular** | 480px, full height. The default |
+| **Large** | 960px (double regular), for content that needs room, e.g. a requisition summary with screening questions. Pass `size="large"` |
+
+## Modes
+
+| Mode | Description |
+| --- | --- |
+| **Coplanar** | Sits beside the page and pushes the content over. No scrim; the page stays usable. Use when there is space |
+| **Elevated** | Floats over the page with a scrim and traps focus. Use when there is no space |
+
+`mode="auto"` (the default) picks coplanar when the content would keep at least 800px beside the sheet, otherwise elevated. Don't force a mode unless there's a reason. A sheet that opens in response to the user's work, such as a requisition summary after attaching a requisition, can open itself when coplanar (`useSheetRoom`) and should only open when the user asks for it if elevated.
 
 ## Anatomy
 
@@ -41,11 +51,13 @@ Don't use it:
 ## Behavior
 
 - Slides in from the trailing edge
-- Focus trapped; Escape and the scrim close it
+- Elevated: focus trapped; Escape and the scrim close it
+- Coplanar: focus stays where it was; the close button (or Escape inside the sheet) closes it
 
 ## Accessibility
 
-- role="dialog" with aria-modal and aria-labelledby
+- Elevated: role="dialog" with aria-modal and aria-labelledby
+- Coplanar: a complementary landmark (aside) labelled by its title
 
 ## Content
 

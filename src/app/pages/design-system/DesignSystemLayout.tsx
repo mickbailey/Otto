@@ -11,7 +11,7 @@ const SECTIONS = [
 export function DesignSystemLayout() {
   return (
     <PageContainer>
-      <PageHeader title="Design System" description="Otto foundations, components and page patterns. These pages double as a QA reference: if something looks wrong here, it's wrong everywhere." />
+      <PageHeader title="Design System" />
       <nav className="otto-tabs" aria-label="Design system sections">
         {SECTIONS.map((s) => (
           // NavLink sets aria-current="page" on the active link, which draws the tab underline.

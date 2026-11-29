@@ -58,9 +58,9 @@ Spacing uses a 4px base. Use these values; don't invent new ones. **Outside a su
 
 Every page uses the shell (see `docs/components/page-shell.md`):
 
-* **`StandardPage`** — the wrapper for page content; pass `aside` for a right-hand context panel
-* **`PageHeader`** — Title Case title, optional description, breadcrumb or back link, actions
-* **`PageContainer`** — consistent page padding inside a 1280px max width
+* **`StandardPage`** — the wrapper for page content; secondary context goes in a `SideSheet` (regular 480px or `size="large"` 960px)
+* **`PageHeader`** — Title Case title (no subhead), breadcrumb or back link, actions; the title and actions share one row, vertically centered
+* **`PageContainer`** — consistent page padding inside a 1400px max width
 
 `src/app/pages/design-system/PatternsLayoutsPage.tsx` is the living example.
 
@@ -151,13 +151,15 @@ Forms follow the principles in Adam Silver's *Form Design Patterns*:
 * **Explain why** you need unusual or sensitive information.
 * **Specific validation and recovery:** say what's wrong and how to fix it; on submit, show every error and move focus to the first.
 * **Familiar flows** over clever layouts.
+* **Required yes/no questions are radios**, not checkboxes.
+* **Role-gated sections** stay visible but disabled, with a notice saying who completes them.
 
 Structure:
 
 * Use `ExpansionPanel` or titled cards for long forms with several topics; add `InPageNavigation` when people need to jump between sections.
 * Group related questions; keep helper copy next to its field.
-* Actions sit at the end of the form or section they control: **secondary Cancel, then primary Submit/Save**, left to right.
-* Forms get a `StickyBar` (the account page's sticky bar pattern): once the page title scrolls away, a bar holds the page title with **Cancel (secondary) and Submit/Save (primary)** so the actions stay in reach. The same buttons still sit at the end of the form. Give `PageHeader` a `titleId`, pass it as `watchId`, and point the Submit button at the form with `form="<id>"`.
+* Form actions sit at the top right of the page header, on the same line as the title: **secondary Cancel, then primary Submit/Save**, left to right. Don't repeat them at the bottom of the form.
+* Forms get a `StickyBar` (the account page's sticky bar pattern): once the page title scrolls away, a bar holds the page title with **Cancel (secondary) and Submit/Save (primary)** so the actions stay in reach. The bar's content stays inside the same 1400px grid as the page. When the form creates a new thing that has a title (a requisition's job title), the bar shows what the user has typed there instead of the page title, and falls back to the page title while it is empty. Give `PageHeader` a `titleId`, pass it as `watchId`, and point the Submit button at the form with `form="<id>"`.
 * Every exit from a form with unsaved work (Cancel or navigating away) uses the same discard dialog, and the destructive choice (Discard) is its primary action.
 
 ## Chips

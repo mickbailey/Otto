@@ -25,7 +25,7 @@ These are the judgment rules that a linter can't fully check. Source of truth: `
 5. Parse, format and pre-fill when the UI can.
 6. Validation says what's wrong and how to fix it, sits under the field, replaces helper text. On submit show all errors and move focus to the first.
 7. Single column by default. Two columns only for short, independent, related fields. Long text, addresses and notes are full width.
-8. Actions at the end of the form or section: **Cancel (secondary), then Submit/Save (primary)**. Forms also get a `StickyBar` with the page title and the same Cancel and Submit once the title scrolls away (see Guidelines, Form design). Leaving with unsaved work always shows the same discard dialog; Discard is its primary, destructive action.
+8. Form actions go at the top right of the `PageHeader`, on the title line: **Cancel (secondary), then Submit/Save (primary)**, not at the bottom. Forms also get a `StickyBar` with the same Cancel and Submit once the title scrolls away; when the user has typed a title for the new thing, the bar shows it instead of the page title (see Guidelines, Form design). Leaving with unsaved work always shows the same discard dialog; Discard is its primary, destructive action.
 
 ## Copy
 

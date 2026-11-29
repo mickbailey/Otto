@@ -16,6 +16,12 @@ export interface Requisition {
   submittals: number;
   status: "Open" | "Interviewing" | "On hold";
   summary: string;
+  /** Skills the job requires. Optional on older sample rows. */
+  skills?: string[];
+  /** What the person does day to day, in plain language. */
+  duties?: string;
+  /** Minimum years of experience. */
+  years?: number;
   questions: Array<{ topic: string; question: string; listenFor: string }>;
 }
 
@@ -122,11 +128,11 @@ export const CANDIDATES: Candidate[] = [
 ];
 
 export const ACCOUNTS = [
-  { id: "a-1", name: "Planet Express", industry: "Logistics & Freight", hq: "New York, NY", openReqs: 8, am: "Alex Kiaya" },
-  { id: "a-2", name: "Northstar", industry: "Hardware", hq: "Irving, TX", openReqs: 3, am: "Alex Kiaya" },
-  { id: "a-3", name: "Halden & Rowe Freight", industry: "Logistics & Freight", hq: "Newark, NJ", openReqs: 5, am: "Jordan Ellis" },
-  { id: "a-4", name: "Brightline Semiconductor", industry: "Semiconductors", hq: "San Jose, CA", openReqs: 6, am: "Hannah Wilks" },
-  { id: "a-5", name: "Redline Mobility", industry: "Automotive", hq: "Detroit, MI", openReqs: 4, am: "Stacy Jones" },
+  { id: "a-1", name: "Planet Express", industry: "Logistics & Freight", hq: "New York, NY", openReqs: 8, am: "Alex Kiaya", ytdRevenue: 12500000 },
+  { id: "a-2", name: "Northstar", industry: "Hardware", hq: "Irving, TX", openReqs: 3, am: "Alex Kiaya", ytdRevenue: 3100000 },
+  { id: "a-3", name: "Halden & Rowe Freight", industry: "Logistics & Freight", hq: "Newark, NJ", openReqs: 5, am: "Jordan Ellis", ytdRevenue: 5800000 },
+  { id: "a-4", name: "Brightline Semiconductor", industry: "Semiconductors", hq: "San Jose, CA", openReqs: 6, am: "Hannah Wilks", ytdRevenue: 9200000 },
+  { id: "a-5", name: "Redline Mobility", industry: "Automotive", hq: "Detroit, MI", openReqs: 4, am: "Stacy Jones", ytdRevenue: 2400000 },
 ];
 
 export const ACTIVITY = [
@@ -326,12 +332,18 @@ export const ACCOUNT_DETAILS: Record<string, AccountDetail> = {
   },
 };
 
+/** "12500000" -> "$12.5M", "850000" -> "$850K". */
+export function formatRevenue(n: number) {
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+  return `$${Math.round(n / 1000)}K`;
+}
+
 /** Other accounts get a lighter page built from the list row until they have real detail. */
 export function accountDetail(id: string, am: string): AccountDetail {
   return ACCOUNT_DETAILS[id] ?? {
     team: [am, "Daniel Ruiz", "Maya Castillo", "Noah Bennett"],
     teamSize: 12,
-    revenue: "$3.1M",
+    revenue: formatRevenue(ACCOUNTS.find((a) => a.id === id)?.ytdRevenue ?? 3_100_000),
     contractors: 24,
     roles: [
       { role: "Account lead", name: am, phone: "(484) 500-1000" },

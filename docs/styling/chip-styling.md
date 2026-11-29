@@ -13,7 +13,7 @@ Visual specs and usage. Rules live in [Chips, Tags and Badges](../components/chi
 
 | Property | Value |
 | --- | --- |
-| Chip | 32px min height, 6px radius |
+| Chip (input and filter) | 24px (`--otto-chip-height`), 6px radius on input chips |
 | Tag | 26px, pill |
 | Badge | 20px, pill, 10px SemiBold |
 | Gap | 6–8px between chips |

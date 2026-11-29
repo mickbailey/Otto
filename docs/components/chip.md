@@ -41,7 +41,7 @@ Don't use it:
 
 | Part | Description |
 | --- | --- |
-| Container | Pill shape (badges 20px, tags 26px, chips 32px) |
+| Container | Pill shape (badges 20px, tags 26px, chips 24px) |
 | Label | Sentence case |
 | Icon | Optional leading icon; remove button on input chips |
 

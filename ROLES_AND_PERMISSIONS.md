@@ -37,6 +37,7 @@ Rail icons are Material Icons (filled) at 24px.
 | `candidates.view` | ✓ | ✓ | ✓ | | ✓ |
 | `candidates.edit` | ✓ | ✓ | ✓ | | |
 | `activity.create` | ✓ | ✓ | ✓ | ✓ | |
+| `references.complete` | ✓ | | ✓ | | |
 | `requisitions.view` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `requisitions.manage` | ✓ | ✓ | | ✓ | |
 | `accounts.view` | ✓ | ✓ | ✓ | ✓ | ✓ |

@@ -13,8 +13,11 @@ Visual specs and usage. Rules live in [Side Sheet](../components/side-sheet.md).
 
 | Property | Value |
 | --- | --- |
-| Width | min(480px, 100vw) |
+| Width, regular | min(480px, 100vw) |
+| Width, large | min(960px, 100vw) |
 | Padding | 24px |
+
+The coplanar sheet mounts in `.otto-sheet-slot`, the last column of `.otto-app`, sticky and full height. Empty, it takes no width.
 
 ## States
 

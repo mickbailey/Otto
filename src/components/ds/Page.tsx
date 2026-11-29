@@ -7,8 +7,8 @@ import { Portal, cx, useId } from "../primitives";
 
 export interface Crumb { label: string; to?: string }
 
-/** Title (Title Case), optional description, back link and actions. */
-export function PageHeader({ title, description, back, crumbs, actions, titleId }: { title: string; description?: ReactNode; back?: string; crumbs?: Crumb[]; actions?: ReactNode; /** Give the title an id so a StickyBar can watch it. */ titleId?: string }) {
+/** Title (Title Case), back link and actions. No subhead: the title and actions share one row, vertically centered. */
+export function PageHeader({ title, back, crumbs, actions, titleId }: { title: string; back?: string; crumbs?: Crumb[]; actions?: ReactNode; /** Give the title an id so a StickyBar can watch it. */ titleId?: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {(crumbs || back) && (
@@ -23,10 +23,7 @@ export function PageHeader({ title, description, back, crumbs, actions, titleId 
         </nav>
       )}
       <div className="otto-page__head">
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, marginRight: "auto" }}>
-          <h1 className="otto-display" id={titleId}>{title}</h1>
-          {description && <p className="otto-muted" style={{ maxWidth: "72ch" }}>{description}</p>}
-        </div>
+        <h1 className="otto-display" id={titleId}>{title}</h1>
         {actions && <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>{actions}</div>}
       </div>
     </div>
@@ -38,7 +35,7 @@ export function PageHeader({ title, description, back, crumbs, actions, titleId 
  * Carries the page title and the page's actions. Forms put Cancel and Submit here so they stay in reach on a long page.
  * Submit buttons outside the <form> need `form="<form id>"`.
  */
-export function StickyBar({ title, watchId, children }: { title: string; watchId: string; children?: ReactNode }) {
+export function StickyBar({ title, watchId, meta, children }: { title: string; watchId: string; /** Extra context after the title, such as a candidate's contact details. Hidden on narrow screens. */ meta?: ReactNode; children?: ReactNode }) {
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const el = document.getElementById(watchId);
@@ -51,6 +48,7 @@ export function StickyBar({ title, watchId, children }: { title: string; watchId
     <div className={cx("otto-sticky", stuck && "is-on")} aria-hidden={!stuck}>
       <div className="otto-sticky__bar">
         <span className="otto-sticky__name">{title}</span>
+        {meta && <span className="otto-sticky__meta">{meta}</span>}
         <span className="otto-sticky__actions">{children}</span>
       </div>
     </div>
@@ -59,19 +57,11 @@ export function StickyBar({ title, watchId, children }: { title: string; watchId
 
 /** Scrollable content region with consistent page padding. */
 export function PageContainer({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("otto-page__main", className)} style={{ maxWidth: 1280, width: "100%", marginInline: "auto" }}>{children}</div>;
+  return <div className={cx("otto-page__main", className)} style={{ maxWidth: 1400, width: "100%", marginInline: "auto" }}>{children}</div>;
 }
 
-/** Preferred wrapper for every page: header + container (+ optional right-hand aside). */
-export function StandardPage({ header, children, aside }: { header: ReactNode; children: ReactNode; aside?: ReactNode }) {
-  if (aside) {
-    return (
-      <div className="otto-page otto-page--split">
-        <div className="otto-page__main">{header}{children}</div>
-        <aside className="otto-page__aside">{aside}</aside>
-      </div>
-    );
-  }
+/** Preferred wrapper for every page: header + container. Secondary context goes in a SideSheet, not beside the page. */
+export function StandardPage({ header, children }: { header: ReactNode; children: ReactNode }) {
   return <PageContainer>{header}{children}</PageContainer>;
 }
 

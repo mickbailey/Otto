@@ -28,6 +28,7 @@ Don't use it:
 | Variant | Description |
 | --- | --- |
 | **Default** | Label above, plain option rows. |
+| **Required field** | A visible label with an asterisk (no placeholder), `helper` text and an `error` that replaces it. Pass `id` so a failed submit can focus the input |
 | **Rich options** | `renderOption` for multi-line rows, e.g. title, client, account manager and hiring manager. |
 
 ## Anatomy
@@ -45,6 +46,7 @@ Don't use it:
 - Up/Down move, Enter picks, Escape closes
 - Backspace in an empty field removes the chip
 - Picking closes the menu and keeps focus in the field
+- Choosing a value can open a related panel, such as a requisition's side sheet
 
 ## Accessibility
 
@@ -71,3 +73,4 @@ Sentence case unless noted. Be specific.
 | Date | Author | Change |
 | --- | --- | --- |
 | 2026-11-22 | Mick Bailey | Initial version |
+| 2026-11-28 | Mick Bailey | Required, error, helper and id |

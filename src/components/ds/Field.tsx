@@ -153,20 +153,34 @@ export interface RadioGroupProps {
   onChange: (value: string) => void;
   options: Array<{ value: string; label: string; disabled?: boolean }>;
   inline?: boolean;
+  required?: boolean;
+  /** Replaces helper text. The first option gets id `${name}-${value}` so a failed submit can move focus to it. */
+  error?: ReactNode;
+  helper?: ReactNode;
+  disabled?: boolean;
 }
 
-export function RadioGroup({ label, name, value, onChange, options, inline }: RadioGroupProps) {
+export function RadioGroup({ label, name, value, onChange, options, inline, required, error, helper, disabled }: RadioGroupProps) {
+  const msg = `${name}-msg`;
   return (
-    <fieldset style={{ border: 0, margin: 0, padding: 0 }}>
-      <legend className="otto-label" style={{ marginBottom: 8 }}>{label}</legend>
+    <fieldset style={{ border: 0, margin: 0, padding: 0 }} aria-describedby={error || helper ? msg : undefined} aria-required={required || undefined} aria-invalid={error ? true : undefined}>
+      <legend className="otto-label" style={{ marginBottom: 8 }}>
+        {label}
+        {required && <span className="otto-required" aria-hidden="true">*</span>}
+      </legend>
       <div style={{ display: "flex", flexDirection: inline ? "row" : "column", flexWrap: "wrap", gap: inline ? 20 : 10 }}>
         {options.map((o) => (
           <label key={o.value} className="otto-check">
-            <input type="radio" name={name} value={o.value} checked={value === o.value} disabled={o.disabled} onChange={() => onChange(o.value)} />
+            <input id={`${name}-${o.value}`} type="radio" name={name} value={o.value} checked={value === o.value} disabled={disabled || o.disabled} onChange={() => onChange(o.value)} />
             <span>{o.label}</span>
           </label>
         ))}
       </div>
+      {error ? (
+        <p className="otto-field__error" id={msg}><Icon name="error" size={16} />{error}</p>
+      ) : helper ? (
+        <p className="otto-field__help" id={msg}>{helper}</p>
+      ) : null}
     </fieldset>
   );
 }

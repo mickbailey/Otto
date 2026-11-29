@@ -58,7 +58,8 @@ Walk the screen in the browser (`npm run dev`) at 1440 and 375 wide, in the role
 - [ ] Tab through the whole screen: logical order, no traps, dialogs return focus
 - [ ] Empty, loading, error and long-content states exist and look intentional
 - [ ] Copy follows sentence case, the action verbs table, and error guidance (see **otto-principles**)
-- [ ] Forms: labels above, no placeholders, errors under fields, Cancel then primary at the end
+- [ ] Forms: labels above, no placeholders, errors under fields, Cancel then primary at the top right of the `PageHeader` (not repeated at the bottom), `StickyBar` shows the typed title when the form creates a titled thing
+- [ ] Side sheets: default `mode="auto"` (coplanar when there is room, elevated otherwise); regular 480px, `size="large"` 960px; nothing opens a modal on page load
 - [ ] Filters never hide options because of empty data
 - [ ] Layout responds at 1024, 768, 375; no horizontal scroll
 - [ ] Made-up data only; no real names, emails or credentials

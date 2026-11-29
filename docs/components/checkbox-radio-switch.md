@@ -30,7 +30,7 @@ Don't use it:
 | Variant | Description |
 | --- | --- |
 | **Checkbox** | Square, yellow when checked. |
-| **Radio group** | Round, stacked by default; `inline` for short labels. |
+| **Radio group** | Round, stacked by default; `inline` for short labels. Takes `required` (asterisk on the legend), `error` and `helper` text, and `disabled`. |
 | **Switch** | Track turns navy when on. |
 
 ## Anatomy
@@ -44,12 +44,14 @@ Don't use it:
 ## Behavior
 
 - Conditional follow-up questions appear directly after the control that reveals them
+- A required yes/no question is a radio group, not a checkbox: an unchecked checkbox can't tell "no" from "not answered"
+- On a failed submit, focus moves to the first radio, which has the id `<name>-<value>`; the error replaces helper text under the group
 - Disabled options stay visible, with the control border and label in `--otto-on-surface-400`
 
 ## Accessibility
 
 - Native inputs inside labels
-- Radio groups use fieldset + legend
+- Radio groups use fieldset + legend; `required` sets aria-required, `error` sets aria-invalid and aria-describedby
 - Switch sets role="switch"
 
 ## Content
@@ -70,3 +72,4 @@ Sentence case unless noted. Be specific.
 | Date | Author | Change |
 | --- | --- | --- |
 | 2026-11-22 | Mick Bailey | Initial version |
+| 2026-11-28 | Mick Bailey | Radio group: required, error, helper, disabled |

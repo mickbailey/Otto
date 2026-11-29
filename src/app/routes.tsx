@@ -5,6 +5,7 @@ import { HomePage } from "./pages/HomePage";
 import { CandidatesPage } from "./pages/CandidatesPage";
 import { CandidateDetailPage } from "./pages/CandidateDetailPage";
 import { NewActivityPage } from "./pages/NewActivityPage";
+import { NewRequisitionPage } from "./pages/NewRequisitionPage";
 import { AccountsPage, ConsultantsPage, ContactsPage, EmployeesPage, ReportsPage, RequisitionsPage, SettingsPage } from "./pages/WorkspacePages";
 import { DesignSystemLayout } from "./pages/design-system/DesignSystemLayout";
 import { FoundationsPage } from "./pages/design-system/FoundationsPage";
@@ -22,6 +23,7 @@ export const router = createHashRouter([
       { path: "candidates", element: <RequirePermission permission="candidates.view"><CandidatesPage /></RequirePermission> },
       { path: "candidates/:id", element: <RequirePermission permission="candidates.view"><CandidateDetailPage /></RequirePermission> },
       { path: "candidates/:id/activity/new", element: <RequirePermission permission="activity.create"><NewActivityPage /></RequirePermission> },
+      { path: "requisitions/new", element: <RequirePermission permission="requisitions.manage"><NewRequisitionPage /></RequirePermission> },
       { path: "requisitions", element: <RequirePermission permission="requisitions.view"><RequisitionsPage /></RequirePermission> },
       { path: "accounts", element: <RequirePermission permission="accounts.view"><AccountsPage /></RequirePermission> },
       { path: "accounts/:id", element: <RequirePermission permission="accounts.view"><AccountDetailPage /></RequirePermission> },

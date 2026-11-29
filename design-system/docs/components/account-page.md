@@ -33,6 +33,8 @@ Don't use it:
 
 ## Behavior
 
+- The hero map bleeds off the right edge of the page: past the 24px padding, and past the 1400px grid on wider screens. The rest of the hero stays in the grid.
+- The sticky bar's content aligns with the 1400px page grid; its background spans the full width.
 - The sticky bar is hidden until the hero scrolls past a threshold, then slides in with a staggered re-entrance of the team avatars; it disappears again when scrolling back up past that point.
 - On narrower container widths, the two-column body collapses: the aside and role cards reflow into their own grid, then stack fully on the narrowest widths; the map hides below a small width to save vertical space.
 - Role cards show a subtle hover border to signal they're worth a closer look, without implying the whole card is a single click target unless it actually is one.
