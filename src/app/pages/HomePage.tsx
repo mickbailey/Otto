@@ -13,7 +13,7 @@ const tiles: Array<{ to: string; icon: IconName; title: string; text: string }> 
 export function HomePage() {
   const { role } = useRole();
   return (
-    <StandardPage header={<PageHeader title="Otto" description="A design-system-driven starting point for deployable, high-fidelity prototypes. Fork it, rename it, and start on the product question instead of the plumbing." />}>
+    <StandardPage header={<PageHeader title="Otto" />}>
       <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
         {tiles.map((t) => (
           <Link key={t.to} to={t.to} className="otto-card" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 10 }}>

@@ -19,6 +19,7 @@ export const PERMISSIONS = [
   "candidates.view",
   "candidates.edit",
   "activity.create",
+  "references.complete",
   "requisitions.view",
   "requisitions.manage",
   "accounts.view",
@@ -36,6 +37,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   "candidates.view": "View candidates",
   "candidates.edit": "Edit candidates",
   "activity.create": "Log activity",
+  "references.complete": "Complete candidate references",
   "requisitions.view": "View requisitions",
   "requisitions.manage": "Create and close requisitions",
   "accounts.view": "View accounts",
@@ -52,7 +54,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   admin: [...PERMISSIONS],
   manager: ["candidates.view", "candidates.edit", "activity.create", "requisitions.view", "requisitions.manage", "accounts.view", "contacts.view", "employees.view", "reports.view", "branches.switch"],
-  recruiter: ["candidates.view", "candidates.edit", "activity.create", "requisitions.view", "accounts.view", "consultants.view", "branches.switch"],
+  recruiter: ["candidates.view", "candidates.edit", "activity.create", "references.complete", "requisitions.view", "accounts.view", "consultants.view", "branches.switch"],
   sales: ["requisitions.view", "requisitions.manage", "accounts.view", "contacts.view", "activity.create", "branches.switch"],
   contributor: ["candidates.view", "requisitions.view", "accounts.view", "contacts.view", "reports.view", "designSystem.view", "branches.switch"],
 };

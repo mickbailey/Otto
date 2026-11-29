@@ -40,7 +40,7 @@ export function ComponentsPage() {
   const [filters, setFilters] = useState<string[]>(["Dallas"]);
   const [chips, setChips] = useState(["C / C++", "FreeRTOS", "LTE-M"]);
   const [dialog, setDialog] = useState(false);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState<null | "regular" | "large" | "elevated">(null);
   const [multi, setMulti] = useState<string[]>(["new"]);
 
   return (
@@ -88,7 +88,7 @@ export function ComponentsPage() {
               <Checkbox label="Needs sponsorship" />
               <Checkbox label="Disabled option" disabled />
             </div>
-            <RadioGroup label="Contact method" name="demo-radio" value={radio} onChange={setRadio} options={[{ value: "call", label: "Call" }, { value: "text", label: "Text" }, { value: "email", label: "Email" }]} />
+            <RadioGroup label="Contact method" name="demo-radio" required helper="Choose how the candidate prefers to be reached." value={radio} onChange={setRadio} options={[{ value: "call", label: "Call" }, { value: "text", label: "Text" }, { value: "email", label: "Email" }]} />
             <div className="flex flex-col gap-3">
               <Switch label="Email notifications" defaultChecked />
               <Switch label="Weekly digest" />
@@ -176,15 +176,17 @@ export function ComponentsPage() {
           <Banner tone="error" title="Couldn't load activity">Refresh the page. If it keeps happening, contact support.</Banner>
         </Demo>
 
-        <Demo id="ds-overlays" title="Dialogs and Sheets" usage="Dialogs confirm or focus a short task. Side sheets show details or a secondary form without leaving the page. Both trap focus and close with Escape.">
+        <Demo id="ds-overlays" title="Dialogs and Sheets" usage="Dialogs confirm or focus a short task. Side sheets show details or a secondary form without leaving the page. A side sheet sits beside the page (coplanar) when there is room and floats over it (elevated, with a scrim) when there is not. Elevated overlays trap focus and close with Escape.">
           <Row>
             <Button onClick={() => setDialog(true)}>Open dialog</Button>
-            <Button onClick={() => setSheet(true)}>Open side sheet</Button>
+            <Button onClick={() => setSheet("regular")}>Regular side sheet</Button>
+            <Button onClick={() => setSheet("large")}>Large side sheet</Button>
+            <Button variant="secondary" onClick={() => setSheet("elevated")}>Elevated side sheet</Button>
           </Row>
           <Dialog open={dialog} onClose={() => setDialog(false)} title="Discard this activity?" footer={<><Button variant="secondary" onClick={() => setDialog(false)}>Keep editing</Button><Button variant="destructive" onClick={() => setDialog(false)}>Discard</Button></>}>
             <p>Your notes and the attached requisition won't be saved.</p>
           </Dialog>
-          <SideSheet open={sheet} onClose={() => setSheet(false)} title="Embedded Systems Engineer, Fleet IoT" footer={<><Button variant="secondary" onClick={() => setSheet(false)}>Cancel</Button><Button variant="primary" onClick={() => { setSheet(false); toast.success("Saved"); }}>Save</Button></>}>
+          <SideSheet open={!!sheet} onClose={() => setSheet(null)} size={sheet === "large" ? "large" : "regular"} mode={sheet === "elevated" ? "elevated" : "auto"} title="Embedded Systems Engineer, Fleet IoT" footer={<><Button variant="secondary" onClick={() => setSheet(null)}>Cancel</Button><Button variant="primary" onClick={() => { setSheet(null); toast.success("Saved"); }}>Save</Button></>}>
             <Input label="Hiring manager" defaultValue="Emily Carter" />
             <Select label="Status" options={["Open", "Interviewing", "On hold"]} defaultValue="Interviewing" />
             <Textarea label="Internal notes" rows={4} />

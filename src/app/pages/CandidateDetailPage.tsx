@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Avatar, Badge, Card, EmptyState, Icon, PageHeader, StandardPage, StaticField, Tabs, Tag, Tags } from "../../components/ds";
+import { Avatar, Card, EmptyState, Icon, PageHeader, StandardPage, StaticField, Tabs, Tag, Tags } from "../../components/ds";
 import { ACTIVITY, CANDIDATES, REQUISITIONS } from "../../data/sample";
 import { Can } from "../../roles/roles";
 
@@ -19,7 +19,6 @@ export function CandidateDetailPage() {
           title={c.name}
           crumbs={[{ label: "Candidates", to: "/candidates" }, { label: c.name }]}
           back="/candidates"
-          description={<span className="flex flex-wrap items-center gap-x-5 gap-y-2"><span>{c.currentRole}</span><Badge>{c.status}</Badge></span>}
           actions={
             <Can permission="activity.create">
               <Link to={`/candidates/${c.id}/activity/new`} className="otto-btn otto-btn--primary"><Icon name="add" size={16} />New activity</Link>

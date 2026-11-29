@@ -37,7 +37,9 @@
 /* ---------- App shell ---------- */
 /* Progressive shades: the page is Surface 900 (titles and loose text sit on it), cards and panels are 800,
    and anything nested inside a card steps up to 700. */
-.otto-app { display: grid; grid-template-columns: var(--otto-sidenav) minmax(0, 1fr); min-height: 100%; }
+.otto-app { display: grid; grid-template-columns: var(--otto-sidenav) minmax(0, 1fr) auto; min-height: 100%; }
+/* Coplanar side sheets mount here, beside the page. Empty = zero width. */
+.otto-sheet-slot { position: sticky; top: 0; align-self: start; height: 100vh; display: flex; }
 .otto-app__main { min-width: 0; display: flex; flex-direction: column; }
 .otto-sidenav { background: var(--otto-surface-800); display: flex; flex-direction: column; align-items: center; gap: var(--otto-space-2); padding: var(--otto-space-3) 0; }
 .otto-sidenav__item {
@@ -51,7 +53,7 @@
 .otto-sidenav__item--menu { margin-bottom: var(--otto-space-3); }
 /* Expandable rail: add .otto-app--nav-expanded to .otto-app; the toggle is a .otto-sidenav__item button */
 .otto-app { transition: grid-template-columns .2s var(--otto-ease); }
-.otto-app--nav-expanded { grid-template-columns: var(--otto-sidenav-expanded) minmax(0, 1fr); }
+.otto-app--nav-expanded { grid-template-columns: var(--otto-sidenav-expanded) minmax(0, 1fr) auto; }
 .otto-sidenav__item { flex-shrink: 0; border: 0; background: transparent; cursor: pointer; text-decoration: none; }
 .otto-sidenav__label { display: none; font: var(--otto-text-body-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .otto-app--nav-expanded .otto-sidenav { align-items: stretch; padding: var(--otto-space-3); }
@@ -71,15 +73,7 @@
 .otto-user:hover { background: var(--otto-on-surface-300); }
 .otto-user svg { width: 18px; height: 18px; }
 
-/* page with optional right panel */
-.otto-page { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); }
-.otto-page--split { grid-template-columns: minmax(0, 1fr) var(--otto-aside); }
 .otto-page__main { min-width: 0; padding: 28px var(--otto-space-6) var(--otto-space-10); display: flex; flex-direction: column; gap: var(--otto-space-5); }
-.otto-page__aside { position: relative; min-width: 0; border-left: 1px solid var(--otto-border); }
-/* crop: the aside is cut at the height of the main column (screenshot-style) */
-.otto-page--cropped .otto-page__main { padding-bottom: 0; }
-.otto-page--cropped .otto-page__aside-inner { position: absolute; inset: 0; overflow: hidden; }
-.otto-page--cropped .otto-card { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .otto-page__head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--otto-space-3) var(--otto-space-4); }
 .otto-page__head > :first-child { margin-right: auto; }
 
@@ -189,7 +183,7 @@
 .otto-combobox__footer { display: block; padding: var(--otto-space-3) var(--otto-space-4); border-top: 1px solid var(--otto-on-surface-300); font: var(--otto-text-caption); font-size: 12px; color: var(--otto-on-surface-600); }
 
 /* ---------- Chips, tags, badges, counts ---------- */
-.otto-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--otto-control-sm); padding: 0 6px 0 var(--otto-space-3); border-radius: 6px; background: var(--otto-accent-200); font: var(--otto-text-body); white-space: nowrap; }
+.otto-chip { display: inline-flex; align-items: center; gap: 6px; min-height: var(--otto-chip-height); padding: 0 var(--otto-space-1) 0 var(--otto-space-3); border-radius: 6px; background: var(--otto-accent-200); font: var(--otto-text-body); white-space: nowrap; }
 .otto-chip--lg { padding: 6px var(--otto-space-3); font: var(--otto-text-body-lg); }
 .otto-chip__remove { width: 24px; height: 24px; border: 0; padding: 0; border-radius: var(--otto-radius-sm); background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .otto-chip__remove:hover { background: var(--otto-on-surface-300); }
@@ -199,7 +193,7 @@
 .otto-pill { height: 24px; padding: 0 10px; border-radius: var(--otto-radius-pill); border: 1px solid var(--otto-border); font: var(--otto-text-caption); font-size: 12px; display: inline-flex; align-items: center; gap: var(--otto-space-1); white-space: nowrap; }
 .otto-pill svg { width: 12px; height: 12px; }
 /* Interactive pill (filter / choice chip). Hover steps to the next token: neutral hover, or accent 300 when selected. */
-.otto-pill--toggle { height: var(--otto-control-sm); padding: 0 var(--otto-space-3); font-weight: var(--otto-weight-semibold); background: transparent; color: var(--otto-on-surface-800); cursor: pointer; }
+.otto-pill--toggle { height: var(--otto-chip-height); padding: 0 var(--otto-space-3); font-weight: var(--otto-weight-semibold); background: transparent; color: var(--otto-on-surface-800); cursor: pointer; }
 .otto-pill--toggle:hover { background: var(--otto-on-surface-300); }
 .otto-pill--toggle[aria-pressed="true"] { background: var(--otto-accent-200); border-color: transparent; }
 .otto-pill--toggle[aria-pressed="true"]:hover { background: var(--otto-accent-300); }
@@ -380,6 +374,9 @@
 .otto-dialog__footer, .otto-sidesheet__footer { display: flex; justify-content: flex-end; gap: var(--otto-space-2); padding: var(--otto-space-4); border-top: 1px solid var(--otto-border); }
 .otto-scrim--sheet { justify-content: flex-end; align-items: stretch; padding: 0; }
 .otto-sidesheet { width: min(480px, 100vw); height: 100%; display: flex; flex-direction: column; background: var(--otto-surface-800); border-left: 1px solid var(--otto-border); animation: otto-sheet-in .24s var(--otto-ease); }
+.otto-sidesheet--large { width: min(960px, 100vw); }
+.otto-sidesheet--coplanar { width: 480px; flex-shrink: 0; }
+.otto-sidesheet--coplanar.otto-sidesheet--large { width: 960px; }
 .otto-sidesheet__body { flex: 1; }
 @keyframes otto-sheet-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
 
@@ -435,13 +432,6 @@
 }
 
 /* ---------- Responsive (width of the .otto-theme container) ---------- */
-@container (max-width: 1000px) {
-  .otto-page--split { grid-template-columns: minmax(0, 1fr); }
-  .otto-page__aside { border-left: 0; border-top: 1px solid var(--otto-border); }
-  .otto-page--cropped .otto-page__aside-inner { position: static; }
-  .otto-page--cropped .otto-page__main { padding-bottom: var(--otto-space-6); }
-  .otto-page--cropped .otto-card { border-radius: var(--otto-radius-lg); }
-}
 @container (max-width: 640px) {
   .otto-app { grid-template-columns: minmax(0, 1fr); }
   .otto-sidenav { flex-direction: row; justify-content: space-around; padding: 6px var(--otto-space-2); }
@@ -491,12 +481,14 @@
 
 /* ================= Account page (hero with map, sticky team bar, actions aside, tabbed card) ================= */
 .otto-acct { container-type: inline-size; position: relative; padding-bottom: var(--otto-space-10); }
+.otto-phero, .otto-pbody { width: 100%; max-width: 1400px; margin-inline: auto; }
 .otto-phero { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 24px; padding: 0 24px; }
 .otto-phero__main { grid-column: 1 / span 4; padding: 24px 0 0; min-width: 0; }
 .otto-hero__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .otto-hero__title { font: var(--otto-text-headline); line-height: 1.2; margin: 0; }
 .otto-hero__rule { height: 0; margin: 16px 0; border: 0; border-top: 1px solid var(--otto-border); }
-.otto-phero__map { grid-column: 5 / span 2; margin-right: -24px; position: relative; min-height: 173px; overflow: hidden; background: var(--otto-surface-900); }
+/* The map bleeds off the right edge of the page: past the 24px padding, and past the 1400px grid when the page is wider than it. */
+.otto-phero__map { grid-column: 5 / span 2; margin-right: calc(-1 * (max(0px, (100cqw - 1400px) / 2) + 24px)); position: relative; min-height: 173px; overflow: hidden; background: var(--otto-surface-900); }
 .otto-mapimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .otto-hero__pin { position: absolute; left: 50%; top: 50%; width: 22px; height: 30px; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .otto-phero__nomap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--otto-on-surface-600); font: var(--otto-text-caption); background: var(--otto-on-surface-200); }
@@ -558,10 +550,13 @@
 
 /* Sticky team bar: the name and team collapse into a bar once the title scrolls away */
 .otto-sticky { position: sticky; top: 0; height: 0; z-index: 30; }
-.otto-sticky__bar { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: flex; align-items: center; gap: 24px; padding: 0 24px; background: var(--otto-surface-900); border-bottom: 1px solid var(--otto-border); box-shadow: 0 8px 24px rgba(0,0,0,.45); transform: translateY(-100%); opacity: 0; visibility: hidden; transition: transform .28s ease, opacity .2s ease, visibility 0s linear .28s; }
+.otto-sticky__bar { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: flex; align-items: center; gap: 24px; padding-block: 0; padding-inline: max(24px, calc((100% - 1400px) / 2 + 24px)); background: var(--otto-surface-900); border-bottom: 1px solid var(--otto-border); box-shadow: 0 8px 24px rgba(0,0,0,.45); transform: translateY(-100%); opacity: 0; visibility: hidden; transition: transform .28s ease, opacity .2s ease, visibility 0s linear .28s; }
 .otto-sticky.is-on .otto-sticky__bar { transform: none; opacity: 1; visibility: visible; transition: transform .28s ease, opacity .2s ease; }
 .otto-sticky__name { min-width: 0; font-size: 20px; font-weight: 500; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .otto-sticky .otto-stack { margin-top: 0; flex-shrink: 0; }
+.otto-sticky__meta { min-width: 0; display: flex; align-items: center; gap: var(--otto-space-4); white-space: nowrap; overflow: hidden; }
+.otto-sticky__meta a { display: inline-flex; align-items: center; gap: var(--otto-space-2); border-radius: var(--otto-radius-sm); }
+.otto-sticky__meta a:hover { text-decoration: underline; }
 .otto-sticky__actions { margin-left: auto; flex-shrink: 0; display: flex; gap: 8px; }
 .otto-sticky .otto-stack li { opacity: 0; transform: translateY(8px) scale(.7); transition: opacity .2s ease, transform .45s cubic-bezier(.3, 1.6, .5, 1); transition-delay: calc(var(--i, 0) * 40ms + 100ms); }
 .otto-sticky.is-on .otto-stack li { opacity: 1; transform: none; }
@@ -587,6 +582,7 @@
   .otto-pbody { padding-left: 16px; padding-right: 16px; }
   .otto-phero__map { display: none; }
   .otto-act__time { margin-left: 0; width: 100%; order: 5; font-size: 12px; }
+  .otto-sticky__meta { display: none; }
   .otto-sticky__bar { height: 56px; gap: 12px; padding: 0 16px; }
   .otto-sticky__name { font-size: 16px; }
   .otto-sticky .otto-stack, .otto-sticky__actions > .otto-btn--ghost { display: none; }

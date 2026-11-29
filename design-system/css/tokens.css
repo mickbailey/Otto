@@ -82,13 +82,13 @@
   --otto-radius-pill: 999px;
 
   /* ---- Size ---- */
+  --otto-chip-height: 24px;
   --otto-control-sm: 32px;
   --otto-control: 40px;
   --otto-control-lg: 44px;
   --otto-sidenav: 64px;
   --otto-sidenav-expanded: 232px;
   --otto-topbar: 52px;
-  --otto-aside: 380px;
 
   /* ---- Elevation & motion ---- */
   --otto-shadow-menu: 0 16px 40px rgba(0,0,0,0.5);

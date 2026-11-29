@@ -6,7 +6,8 @@ import { Banner, Button, Card, Checkbox, ExpansionPanel, InPageNavigation, Input
  * - single column by default, two columns only for short related fields
  * - long text, addresses and follow-up questions span the full width
  * - conditional questions appear directly after the question that triggers them
- * - actions sit at the end of the form: secondary Cancel, then primary Submit
+ * - actions sit at the top right of the page header, on the title line: secondary Cancel, then primary Submit/Save
+ * - a StickyBar repeats them once the title scrolls away, and shows the typed title when the form creates a titled thing
  */
 export function PatternsLayoutsPage() {
   const toast = useToast();
@@ -28,6 +29,12 @@ export function PatternsLayoutsPage() {
         Navigation sits on the leading edge and stays sticky because the layout sets it, not the component. Status icons show here because this form is one people come back to.
       </Banner>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="otto-headline" style={{ marginRight: "auto" }}>New candidate</h2>
+        <Button variant="secondary" onClick={() => toast.info("In a real form this opens the discard dialog.")}>Cancel</Button>
+        <Button variant="primary" type="submit" form="pattern-form">Save</Button>
+      </div>
+
       <div className="grid gap-6" style={{ gridTemplateColumns: "minmax(0, auto) minmax(0, 1fr)" }}>
         <div className="max-[900px]:hidden">
           <div style={{ position: "sticky", top: 16 }}>
@@ -35,7 +42,7 @@ export function PatternsLayoutsPage() {
           </div>
         </div>
 
-        <form className="flex flex-col gap-5" style={{ minWidth: 0 }} onSubmit={(e) => { e.preventDefault(); toast.success("Candidate profile saved"); }}>
+        <form id="pattern-form" className="flex flex-col gap-5" style={{ minWidth: 0 }} onSubmit={(e) => { e.preventDefault(); toast.success("Candidate profile saved"); }}>
           <Card id="pf-candidate" title="Candidate Details">
             <div className="otto-field-row">
               <Input label="Full name" required value={name} onChange={(e) => setName(e.target.value)} />
@@ -91,10 +98,6 @@ export function PatternsLayoutsPage() {
             </ExpansionPanel>
           </section>
 
-          <div className="flex justify-end gap-2" style={{ paddingBottom: 40 }}>
-            <Button variant="secondary" onClick={() => toast.info("In a real form this opens the discard dialog.")}>Cancel</Button>
-            <Button variant="primary" type="submit">Save</Button>
-          </div>
         </form>
       </div>
     </div>

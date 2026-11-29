@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { Avatar, EmptyState, Icon, MenuTrigger, ToastProvider, useToast, type IconName } from "../../components/ds";
+import { Avatar, EmptyState, Icon, MenuTrigger, SheetSlotProvider, ToastProvider, useToast, type IconName } from "../../components/ds";
 import { ROLES, ROLE_INFO, ROLE_NAV, RoleProvider, useRole, type NavItemId, type Permission } from "../../roles/roles";
 import { BranchPanel, BranchProvider } from "../../branching/BranchContext";
 
@@ -99,6 +99,7 @@ function Shell() {
   return (
     <div className={expanded ? "otto-app otto-app--nav-expanded" : "otto-app"} style={{ minHeight: "100vh" }}>
       <a href="#main" className="otto-sr" style={{ position: "absolute" }} onFocus={(e) => e.currentTarget.classList.remove("otto-sr")} onBlur={(e) => e.currentTarget.classList.add("otto-sr")}>Skip to content</a>
+      <SheetSlotProvider>
       <SideNav expanded={expanded} onToggle={toggle} />
       <div className="otto-app__main">
         <header className="otto-topbar">
@@ -108,6 +109,7 @@ function Shell() {
           <Outlet />
         </main>
       </div>
+      </SheetSlotProvider>
       <BranchPanel />
     </div>
   );

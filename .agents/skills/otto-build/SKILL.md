@@ -46,6 +46,17 @@ Companion skills: **otto-principles** (UX and copy rules to apply while designin
 - Tailwind is for **layout only** (flex, grid, gap, padding). Otto component classes win over utilities on the same element, so don't fight them.
 - Use `var(--otto-...)` names exactly as defined in `design-system/css/tokens.css`. Check the file; don't guess a step.
 
+## Form pages and side sheets
+
+- **Header actions:** put Cancel (secondary) then the primary (Submit, Save, or Create + noun) in `PageHeader actions`, top right on the title line, with `type="submit" form="<form id>"`. Don't repeat them at the bottom.
+- **Sticky bar:** add `StickyBar` with the same buttons and `watchId` = the header's `titleId`. If the form creates something with a title (requisition job title), pass `title={typed.trim() || "New <thing>"}`. The bar's content sits in the same 1400px grid as the page (the CSS does this).
+- **Panels:** one `Card` per topic (Title Case titles), 24px apart, in a column. Required fields use `required`; errors go in `error` and focus moves to the first one on submit.
+- **Conditional questions** appear right after the question that triggers them. Pre-fill what you can (split a location, copy a notice end date into a start date) and say so in helper text.
+- **Required yes/no** is a `RadioGroup` (with `required`, `error`), not a checkbox, because an unchecked box can't tell "no" from "not answered".
+- **Pick or type lists** (skills): an input with Enter and an "Add skill" button, removable `Tag`s for the chosen ones, toggle `Tag`s for suggestions.
+- **Role-gated sections:** check a permission (`can("references.complete")`), disable the fields and explain with a `Notice`; only validate them for roles that can fill them in.
+- **Side sheets:** secondary context opens in `SideSheet`, never a fixed aside. Leave `mode` on `auto`. Use `useSheetRoom(size)` to open one by itself only when it would be coplanar, and open it when the user acts (such as attaching a requisition).
+
 ## 4. States and accessibility (every interactive thing)
 
 Focus ring is built in, so keep native elements and don't remove outlines. Provide hover, selected, disabled and error where they apply, from tokens. Every icon-only control has a `label`. Every field has a visible label. All of it works from the keyboard.

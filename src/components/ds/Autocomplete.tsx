@@ -25,19 +25,26 @@ export interface AutocompleteProps<T> {
   value: T | null;
   onChange: (o: T | null) => void;
   noResultsText?: string;
+  required?: boolean;
+  /** Replaces helper text. */
+  error?: ReactNode;
+  helper?: ReactNode;
+  /** Id of the text input, so a failed submit can move focus to it. */
+  id?: string;
 }
 
 /**
  * Searchable single select. The selection shows as a removable chip inside the field.
  * Keyboard: type to filter, Up/Down to move, Enter to pick, Escape to close, Backspace on an empty field removes the chip.
  */
-export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey, getLabel, getSearchText, renderOption, value, onChange, noResultsText = "No matches" }: AutocompleteProps<T>) {
+export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey, getLabel, getSearchText, renderOption, value, onChange, noResultsText = "No matches", required, error, helper, id: idProp }: AutocompleteProps<T>) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const id = useId("ac");
+  const auto = useId("ac");
+  const id = idProp ?? auto;
   const refs = useMemo(() => [wrap], []);
   useOutsideClick(refs, () => setOpen(false), open);
 
@@ -64,7 +71,7 @@ export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey
 
   return (
     <div className="otto-field">
-      <label htmlFor={id} className={hideLabel ? "otto-sr" : "otto-label"}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? "otto-sr" : "otto-label"}>{label}{required && <span className="otto-required" aria-hidden="true">*</span>}</label>
       <div ref={wrap} className="otto-combobox">
         <div className="otto-combobox__control" onClick={() => { input.current?.focus(); setOpen(true); }} style={{ borderColor: open ? "var(--otto-on-surface-800)" : undefined }}>
           <Icon name="search" size={24} />
@@ -83,6 +90,9 @@ export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey
             aria-expanded={open}
             aria-controls={`${id}-list`}
             aria-autocomplete="list"
+            aria-required={required || undefined}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error || helper ? `${id}-msg` : undefined}
             aria-activedescendant={open && results[active] ? `${id}-opt-${active}` : undefined}
             autoComplete="off"
             value={query}
@@ -116,6 +126,11 @@ export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey
           </div>
         )}
       </div>
+      {error ? (
+        <p className="otto-field__error" id={`${id}-msg`}><Icon name="error" size={16} />{error}</p>
+      ) : helper ? (
+        <p className="otto-field__help" id={`${id}-msg`}>{helper}</p>
+      ) : null}
     </div>
   );
 }

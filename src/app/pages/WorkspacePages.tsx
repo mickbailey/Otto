@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Avatar, Badge, Button, Card, DataTable, Icon, Input, PageHeader, Pill, SideSheet, StandardPage, useToast, type Column } from "../../components/ds";
-import { ACCOUNTS, CONSULTANTS, CONTACTS, EMPLOYEES, REQUISITIONS, type Requisition } from "../../data/sample";
+import { Avatar, Badge, Button, Card, DataTable, Icon, Input, PageHeader, Pill, SideSheet, StandardPage, Tag, Tags, useToast, type Column } from "../../components/ds";
+import { ACCOUNTS, CONSULTANTS, CONTACTS, EMPLOYEES, REQUISITIONS, formatRevenue, type Requisition } from "../../data/sample";
 import { Can, PERMISSIONS, PERMISSION_LABELS, ROLES, ROLE_INFO, ROLE_PERMISSIONS } from "../../roles/roles";
 
 /* ---------------- Requisitions ---------------- */
@@ -9,7 +9,7 @@ import { Can, PERMISSIONS, PERMISSION_LABELS, ROLES, ROLE_INFO, ROLE_PERMISSIONS
 export function RequisitionsPage() {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Requisition | null>(null);
-  const toast = useToast();
+  const navigate = useNavigate();
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return REQUISITIONS.filter((r) => !q || `${r.title} ${r.client} ${r.location} ${r.id}`.toLowerCase().includes(q));
@@ -25,15 +25,13 @@ export function RequisitionsPage() {
     { key: "subs", header: "Submittals", numeric: true, sortValue: (r) => r.submittals, render: (r) => r.submittals },
   ];
 
-  const totals = REQUISITIONS.reduce((a, r) => ({ cpfs: a.cpfs + r.cpfs, subs: a.subs + r.submittals }), { cpfs: 0, subs: 0 });
 
   return (
     <StandardPage
       header={
         <PageHeader
           title="Requisitions"
-          description={`${REQUISITIONS.length} open requisitions · ${totals.cpfs} CPFs · ${totals.subs} submittals`}
-          actions={<Can permission="requisitions.manage"><Button variant="primary" icon="add" onClick={() => toast.info("Requisition creation isn't part of this prototype.")}>New requisition</Button></Can>}
+          actions={<Can permission="requisitions.manage"><Button variant="primary" icon="add" onClick={() => navigate("/requisitions/new")}>New requisition</Button></Can>}
         />
       }
     >
@@ -56,6 +54,9 @@ export function RequisitionsPage() {
               ))}
             </dl>
             {open.summary && <><h3 className="otto-subtitle">What's this job really about?</h3><p style={{ lineHeight: 1.6 }}>{open.summary}</p></>}
+            {open.duties && <><h3 className="otto-subtitle">Day to day</h3><p style={{ lineHeight: 1.6 }}>{open.duties}</p></>}
+            {open.years !== undefined && <p className="otto-muted">{open.years} {open.years === 1 ? "year" : "years"} of experience or more</p>}
+            {!!open.skills?.length && <><h3 className="otto-subtitle">Skills required</h3><Tags>{open.skills.map((s) => <Tag key={s}>{s}</Tag>)}</Tags></>}
           </>
         )}
       </SideSheet>
@@ -69,15 +70,24 @@ type Account = (typeof ACCOUNTS)[number];
 
 export function AccountsPage() {
   const navigate = useNavigate();
+  const toast = useToast();
   const columns: Column<Account>[] = [
     { key: "name", header: "Account", sortValue: (a) => a.name, render: (a) => <Link to={`/accounts/${a.id}`} className="otto-table-link" onClick={(e) => e.stopPropagation()}>{a.name}</Link> },
     { key: "industry", header: "Industry", sortValue: (a) => a.industry, render: (a) => a.industry },
     { key: "hq", header: "Headquarters", sortValue: (a) => a.hq, render: (a) => <span className="flex items-center gap-2"><Icon name="place" size={16} />{a.hq}</span> },
     { key: "am", header: "Account manager", sortValue: (a) => a.am, render: (a) => a.am },
     { key: "reqs", header: "Open reqs", numeric: true, sortValue: (a) => a.openReqs, render: (a) => a.openReqs },
+    { key: "revenue", header: "YTD revenue", numeric: true, sortValue: (a) => a.ytdRevenue, render: (a) => formatRevenue(a.ytdRevenue) },
   ];
   return (
-    <StandardPage header={<PageHeader title="Accounts" description="Clients and the requisitions open with each." />}>
+    <StandardPage
+      header={
+        <PageHeader
+          title="Accounts"
+          actions={<Button variant="primary" icon="add" onClick={() => toast.info("Adding an account isn't part of this prototype yet.")}>New account</Button>}
+        />
+      }
+    >
       <div className="otto-card" style={{ padding: 16 }}>
         <DataTable caption="Accounts" columns={columns} rows={ACCOUNTS} rowKey={(a) => a.id} onRowClick={(a) => navigate(`/accounts/${a.id}`)} />
       </div>
@@ -97,7 +107,7 @@ export function ReportsPage() {
   const byReq = REQUISITIONS.slice(0, 6);
   const max = Math.max(...byReq.map((r) => r.cpfs));
   return (
-    <StandardPage header={<PageHeader title="Reports" description="Sample team metrics. Replace with real data when you connect an API." />}>
+    <StandardPage header={<PageHeader title="Reports" />}>
       <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
         {kpis.map((k) => (
           <div key={k.label} className="otto-card" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 6 }}>
@@ -128,7 +138,7 @@ export function ReportsPage() {
 
 export function SettingsPage() {
   return (
-    <StandardPage header={<PageHeader title="Roles and Permissions" description="Who can do what in this prototype. Edit ROLE_PERMISSIONS in src/roles/roles.tsx to change it." />}>
+    <StandardPage header={<PageHeader title="Roles and Permissions" />}>
       <div className="otto-card" style={{ padding: 16 }}>
         <div className="otto-table-wrap">
           <table className="otto-table">
@@ -187,7 +197,7 @@ export function ContactsPage() {
     { key: "last", header: "Last contact", sortValue: (c) => Date.parse(c.lastContact), render: (c) => c.lastContact },
   ];
   return (
-    <StandardPage header={<PageHeader title="Contacts" description="Hiring managers and decision makers at your accounts." actions={<Button variant="primary" icon="add">New contact</Button>} />}>
+    <StandardPage header={<PageHeader title="Contacts" actions={<Button variant="primary" icon="add">New contact</Button>} />}>
       <Input label="Search contacts" hideLabel leftIcon="search" placeholder="Search by name, title or account..." value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className="otto-card" style={{ padding: 16 }}>
         <DataTable caption="Contacts" columns={columns} rows={rows} rowKey={(c) => c.id} emptyTitle="No contacts match" />
@@ -209,7 +219,7 @@ export function EmployeesPage() {
     { key: "start", header: "Start date", render: (e) => e.start },
   ];
   return (
-    <StandardPage header={<PageHeader title="Employees" description="Your internal team across offices." />}>
+    <StandardPage header={<PageHeader title="Employees" />}>
       <div className="otto-card" style={{ padding: 16 }}>
         <DataTable caption="Employees" columns={columns} rows={EMPLOYEES} rowKey={(e) => e.id} />
       </div>
@@ -230,7 +240,7 @@ export function ConsultantsPage() {
     { key: "status", header: "Status", sortValue: (c) => c.status, render: (c) => <Badge tone={c.status === "Ending soon" ? "primary" : "default"}>{c.status}</Badge> },
   ];
   return (
-    <StandardPage header={<PageHeader title="Consultants" description="People you've placed who are on assignment now. Check in before assignments end." />}>
+    <StandardPage header={<PageHeader title="Consultants" />}>
       <div className="otto-card" style={{ padding: 16 }}>
         <DataTable caption="Consultants on assignment" columns={columns} rows={CONSULTANTS} rowKey={(c) => c.id} />
       </div>
