@@ -40,7 +40,7 @@ export function Dialog({ open, onClose, title, children, footer }: OverlayProps)
 export type SheetSize = "regular" | "large";
 const SHEET_WIDTH: Record<SheetSize, number> = { regular: 480, large: 960 };
 /** The page content keeps at least this much width beside a coplanar sheet. */
-const MIN_CONTENT = 800;
+const MIN_CONTENT = 600;
 
 const SheetSlotContext = createContext<HTMLElement | null>(null);
 
