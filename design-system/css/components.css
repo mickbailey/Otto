@@ -140,6 +140,9 @@
 .otto-input:disabled, .otto-select:disabled, .otto-textarea:disabled { background: var(--otto-on-surface-300); border-color: transparent; color: var(--otto-on-surface-400); cursor: not-allowed; }
 .otto-input:focus, .otto-select:focus, .otto-textarea:focus { outline: none; border-color: var(--otto-on-surface-800); }
 .otto-input::placeholder, .otto-textarea::placeholder, .otto-input .otto-placeholder { color: var(--otto-on-surface-600); }
+/* Native date and time pickers: the picker icon is pinned to the right edge, matching the select chevron and search icon */
+.otto-input[type="date"], .otto-input[type="time"], .otto-input[type="datetime-local"], .otto-input[type="month"] { position: relative; padding-right: 40px; }
+.otto-input::-webkit-calendar-picker-indicator { position: absolute; right: var(--otto-space-3); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; cursor: pointer; }
 .otto-input > svg { width: 18px; height: 18px; margin-left: auto; color: var(--otto-on-surface-600); }
 .otto-select { appearance: none; -webkit-appearance: none; padding-right: var(--otto-space-10); cursor: pointer;
   background: var(--otto-on-surface-200) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 18px no-repeat; }
@@ -374,6 +377,13 @@
 .otto-dialog__footer, .otto-sidesheet__footer { display: flex; justify-content: flex-end; gap: var(--otto-space-2); padding: var(--otto-space-4); border-top: 1px solid var(--otto-border); }
 .otto-scrim--sheet { justify-content: flex-end; align-items: stretch; padding: 0; }
 .otto-sidesheet { width: min(480px, 100vw); height: 100%; display: flex; flex-direction: column; background: var(--otto-surface-800); border-left: 1px solid var(--otto-border); animation: otto-sheet-in .24s var(--otto-ease); }
+/* Bare sheet (Figma): no divider under the title, 24 left, close button 8 from the edge; the content sections own the side padding. */
+.otto-sidesheet--bare .otto-sidesheet__header { padding: var(--otto-space-4) var(--otto-space-2) 0 var(--otto-space-6); border-bottom: 0; }
+.otto-sidesheet--bare .otto-sidesheet__body { padding: 0; gap: 0; }
+.otto-sidesheet--bare .otto-section { padding-inline: var(--otto-space-6); }
+.otto-sidesheet--bare .otto-section:first-child { padding-top: var(--otto-space-2); }
+.otto-sidesheet--bare .otto-section p, .otto-sidesheet--bare .otto-qlist { font: var(--otto-text-body-lg); }
+.otto-sidesheet--bare .otto-meta { font-size: 14px; }
 .otto-sidesheet--large { width: min(960px, 100vw); }
 .otto-sidesheet--coplanar { width: 480px; flex-shrink: 0; }
 .otto-sidesheet--coplanar.otto-sidesheet--large { width: 960px; }

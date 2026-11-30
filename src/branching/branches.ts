@@ -39,15 +39,6 @@ export const BRANCHES: Branch[] = [
     baseline: true,
   },
   {
-    id: "req-panel-tabs",
-    feature: "req-panel",
-    name: "Tabbed panel",
-    status: "candidate",
-    description: "Summary, questions and requisition details split into tabs to shorten the panel.",
-    owner: "Mick Bailey",
-    updated: "2026-11-18",
-  },
-  {
     id: "req-panel-checklist",
     feature: "req-panel",
     name: "Live call checklist",

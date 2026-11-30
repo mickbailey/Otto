@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
-  Autocomplete, Avatar, Button, Card, Checkbox, Dialog, EmptyState, Icon, IconButton, Input, Notice, PageHeader, RadioGroup, Select, SideSheet, StandardPage, StickyBar, Tabs, Tag, Tags, Textarea, highlight, useSheetRoom, useToast,
+  Autocomplete, Avatar, Button, Card, Checkbox, Dialog, EmptyState, Icon, IconButton, Input, Notice, PageHeader, RadioGroup, Select, SideSheet, StandardPage, StickyBar, Tag, Tags, Textarea, highlight, useSheetRoom, useToast,
 } from "../../components/ds";
 import { useRole } from "../../roles/roles";
 import { CANDIDATES, REQUISITIONS, type Requisition } from "../../data/sample";
@@ -23,7 +23,6 @@ type Errors = Record<string, string>;
 function ReqHeader({ req }: { req: Requisition }) {
   return (
     <div className="otto-section">
-      <h3>Attached requisition</h3>
       <span className="otto-chip otto-chip--lg" style={{ alignSelf: "flex-start" }}>{req.title}</span>
       <span className="otto-body-lg">{req.client}</span>
       <span className="otto-meta"><span>AM: {req.am}</span><span>HM: {req.hm}</span></span>
@@ -50,37 +49,6 @@ function PanelSummary({ req }: { req: Requisition }) {
         <p>{req.summary}</p>
         <h3>Screening questions</h3>
         <Questions req={req} />
-      </div>
-    </div>
-  );
-}
-
-function PanelTabs({ req }: { req: Requisition }) {
-  const [tab, setTab] = useState("summary");
-  return (
-    <div>
-      <ReqHeader req={req} />
-      <div className="otto-section">
-        <Tabs
-          label="Requisition help"
-          value={tab}
-          onChange={setTab}
-          tabs={[
-            { id: "summary", label: "Summary", content: <p style={{ lineHeight: 1.6 }}>{req.summary}</p> },
-            { id: "questions", label: "Questions", content: <Questions req={req} /> },
-            {
-              id: "details",
-              label: "Details",
-              content: (
-                <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "8px 16px", margin: 0 }}>
-                  {[["Location", req.location], ["Type", req.type], ["Pay", req.pay], ["CPFs", String(req.cpfs)], ["Submittals", String(req.submittals)]].map(([k, v]) => (
-                    <div key={k} style={{ display: "contents" }}><dt className="otto-muted">{k}</dt><dd style={{ margin: 0 }}>{v}</dd></div>
-                  ))}
-                </dl>
-              ),
-            },
-          ]}
-        />
       </div>
     </div>
   );
@@ -210,7 +178,6 @@ export function NewActivityPage() {
         feature="req-panel"
         variants={{
           "req-panel-summary": <PanelSummary req={req} />,
-          "req-panel-tabs": <PanelTabs req={req} />,
           "req-panel-checklist": <PanelChecklist req={req} onAddToNotes={(t) => setNotes((n) => (n ? `${n}\n${t}` : t))} />,
         }}
       />
@@ -245,7 +212,6 @@ export function NewActivityPage() {
             crumbs={[{ label: "Candidates", to: "/candidates" }, { label: c.name, to: `/candidates/${c.id}` }, { label: "Activity" }]}
             actions={
               <>
-                {req && <Button variant="secondary" icon="badge" onClick={() => setPanelOpen(true)}>View requisition</Button>}
                 <Button variant="secondary" onClick={() => setConfirmCancel(true)}>Cancel</Button>
                 <Button variant="primary" type="submit" form="new-activity-form">Submit</Button>
               </>
@@ -263,7 +229,7 @@ export function NewActivityPage() {
             </div>
           </Card>
 
-          <Card title="Requisition" id="sec-requisition">
+          <Card title="Attach a requisition" id="sec-requisition">
             <Autocomplete<Requisition>
               id="requisition"
               label="Requisition"
@@ -387,9 +353,9 @@ export function NewActivityPage() {
         </form>
       </StandardPage>
 
-      <SideSheet open={panelOpen} onClose={() => setPanelOpen(false)} title={req ? req.title : "Requisition"}>
-        <Notice>Requisition summary and screening questions use AI. Check for accuracy.</Notice>
+      <SideSheet open={panelOpen} onClose={() => setPanelOpen(false)} title="Attached requisition" bare>
         {panel}
+        {req && <div style={{ padding: "0 8px 24px" }}><Notice>Summary and screening questions use AI. Check for accuracy.</Notice></div>}
       </SideSheet>
 
       <Dialog

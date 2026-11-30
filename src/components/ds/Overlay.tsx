@@ -82,7 +82,7 @@ export function useSheetRoom(size: SheetSize = "regular"): boolean {
  * Panel from the trailing edge. Regular is 480px; large is 960px, for content that needs room.
  * `auto` (default) sits beside the page (coplanar, no scrim, page stays usable) when there is room, and floats over it (elevated, modal) otherwise.
  */
-export function SideSheet({ open, onClose, title, children, footer, size = "regular", mode = "auto" }: OverlayProps & { size?: SheetSize; mode?: "auto" | "coplanar" | "elevated" }) {
+export function SideSheet({ open, onClose, title, children, footer, size = "regular", mode = "auto", bare }: OverlayProps & { size?: SheetSize; mode?: "auto" | "coplanar" | "elevated"; bare?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId("sheet");
   const slot = useContext(SheetSlotContext);
@@ -91,14 +91,18 @@ export function SideSheet({ open, onClose, title, children, footer, size = "regu
   useEscape(onClose, open && !coplanar);
   useFocusTrap(ref, open && !coplanar);
   if (!open) return null;
-  const cls = cx("otto-sidesheet", size === "large" && "otto-sidesheet--large", coplanar && "otto-sidesheet--coplanar");
+  const cls = cx("otto-sidesheet", size === "large" && "otto-sidesheet--large", coplanar && "otto-sidesheet--coplanar", bare && "otto-sidesheet--bare");
+  const header = (
+    <div className="otto-sidesheet__header">
+      <h2 id={id}>{title}</h2>
+      <IconButton icon="close" label="Close" onClick={onClose} />
+    </div>
+  );
+  /* A bare sheet's header scrolls away with the content instead of staying fixed. */
   const inner = (
     <>
-      <div className="otto-sidesheet__header">
-        <h2 id={id}>{title}</h2>
-        <IconButton icon="close" label="Close" onClick={onClose} />
-      </div>
-      <div className="otto-sidesheet__body">{children}</div>
+      {!bare && header}
+      <div className="otto-sidesheet__body">{bare && header}{children}</div>
       {footer && <div className="otto-sidesheet__footer">{footer}</div>}
     </>
   );
