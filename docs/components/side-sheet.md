@@ -37,7 +37,7 @@ Don't use it:
 | **Coplanar** | Sits beside the page and pushes the content over. No scrim; the page stays usable. Use when there is space |
 | **Elevated** | Floats over the page with a scrim and traps focus. Use when there is no space |
 
-`mode="auto"` (the default) picks coplanar when the content would keep at least 800px beside the sheet, otherwise elevated. Don't force a mode unless there's a reason. A sheet that opens in response to the user's work, such as a requisition summary after attaching a requisition, can open itself when coplanar (`useSheetRoom`) and should only open when the user asks for it if elevated.
+`mode="auto"` (the default) picks coplanar when the content would keep at least 600px beside the sheet, otherwise elevated. Don't force a mode unless there's a reason. A sheet that opens in response to the user's work, such as a requisition summary after attaching a requisition, can open itself when coplanar (`useSheetRoom`) and should only open when the user asks for it if elevated.
 
 ## Anatomy
 
