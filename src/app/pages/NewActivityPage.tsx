@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import {
   Autocomplete, Avatar, Button, Card, Checkbox, Dialog, EmptyState, Icon, IconButton, Input, Notice, PageHeader, RadioGroup, Select, SideSheet, StandardPage, StickyBar, Tag, Tags, Textarea, highlight, useSheetRoom, useToast,
 } from "../../components/ds";
@@ -169,7 +169,7 @@ export function NewActivityPage() {
       return;
     }
     toast.success(`Activity logged and attached to ${req!.title}`);
-    navigate(`/candidates/${c.id}`);
+    navigate("/candidates");
   };
 
   const panel = req ? (
@@ -209,8 +209,8 @@ export function NewActivityPage() {
           <PageHeader
             title="New activity"
             titleId="new-activity-title"
-            back={`/candidates/${c.id}`}
-            crumbs={[{ label: "Candidates", to: "/candidates" }, { label: c.name, to: `/candidates/${c.id}` }, { label: "Activity" }]}
+            back="/candidates"
+            crumbs={[{ label: "Candidates", to: "/candidates" }, { label: c.name }, { label: "Activity" }]}
             actions={
               <>
                 <Button variant="secondary" onClick={() => setConfirmCancel(true)}>Cancel</Button>
@@ -226,7 +226,6 @@ export function NewActivityPage() {
               <strong>{c.name}</strong>
               <a href={`mailto:${c.email}`}><Icon name="mail" size={18} />{c.email}</a>
               <a href={`tel:${c.phone.replace(/\D/g, "")}`}><Icon name="phone" size={18} />{c.phone}</a>
-              <Link to={`/candidates/${c.id}`}><Icon name="download" size={18} />Resume</Link>
             </div>
           </Card>
 
@@ -366,7 +365,7 @@ export function NewActivityPage() {
         footer={
           <>
             <Button variant="secondary" onClick={() => setConfirmCancel(false)}>Keep editing</Button>
-            <Button variant="destructive" onClick={() => navigate(`/candidates/${c.id}`)}>Discard</Button>
+            <Button variant="destructive" onClick={() => navigate("/candidates")}>Discard</Button>
           </>
         }
       >

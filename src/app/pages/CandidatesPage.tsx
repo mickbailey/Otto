@@ -73,13 +73,10 @@ function CandidateRecord({ c, onRates }: { c: Candidate; onRates: (c: Candidate)
   return (
     <article className="otto-record" aria-labelledby={`cand-${c.id}`}>
       <div className="otto-record__head">
-        <h2 id={`cand-${c.id}`} className="otto-record__name"><Link to={`/candidates/${c.id}`}>{c.name}</Link></h2>
+        <h2 id={`cand-${c.id}`} className="otto-record__name">{c.name}</h2>
         <span className="otto-meta-pill"><Icon name="mArticle" size={16} />Submitted {card.submitted}</span>
         <span className="otto-meta-pill"><Icon name="mPhone" size={16} />{card.lastTouch}</span>
         <span className="otto-record__actions">
-          <Link to={`/candidates/${c.id}`} className="otto-icon-btn" aria-label={`View ${c.name}'s profile`} title="View profile" style={{ background: "var(--otto-on-surface-200)", width: 40, height: 32 }}>
-            <Icon name="mContactPage" size={22} />
-          </Link>
           <Link to={`/candidates/${c.id}/activity/new`} className="otto-btn otto-btn--ghost otto-btn--sm" style={{ height: 32, fontSize: 14, background: "var(--otto-on-surface-200)" }}>New activity</Link>
         </span>
       </div>
@@ -224,7 +221,7 @@ export function CandidatesPage() {
             ) : (
               <EmptyState title="No candidates match" text="Try a different search, or reset your filters." action={<Button onClick={reset}>Reset</Button>} />
             ),
-            "candidate-list-table": <DataTable caption="Candidates" columns={columns} rows={visible} rowKey={(c) => c.id} onRowClick={(c) => navigate(`/candidates/${c.id}`)} pageSize={pageSize} emptyTitle="No candidates match" />,
+            "candidate-list-table": <DataTable caption="Candidates" columns={columns} rows={visible} rowKey={(c) => c.id} pageSize={pageSize} emptyTitle="No candidates match" />,
           }}
         />
 

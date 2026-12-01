@@ -7,7 +7,7 @@ const tiles: Array<{ to: string; icon: IconName; title: string; text: string }> 
   { to: "/candidates/c-1001/activity/new", icon: "edit", title: "Log an activity", text: "The recruiter flow: attach a requisition and get an AI summary and screening questions." },
   { to: "/design-system", icon: "sparkle", title: "Design system", text: "Foundations, every component with its states, and page patterns." },
   { to: "/settings", icon: "shield", title: "Roles and permissions", text: "Five roles, one permission table, role-specific navigation." },
-  { to: "/candidates/c-1001/activity/new?branch=req-panel-tabs", icon: "branch", title: "Design variants", text: "Open the Variants panel to compare options live, then share a link to the exact one." },
+  { to: "/candidates/c-1001/activity/new?branch=req-panel-checklist", icon: "branch", title: "Design variants", text: "Open the Variants panel to compare options live, then share a link to the exact one." },
 ];
 
 export function HomePage() {

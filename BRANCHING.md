@@ -27,7 +27,7 @@ Statuses show as pills in the Variants panel, on the home page and wherever you 
   * `useBranch(feature)` — the active branch, for smaller differences inside one component
   * `<BranchPanel />` — the floating **Variants** panel (bottom right) for switching and copying links
 
-A link with `?branch=<id>` opens that variant, e.g. `/#/candidates/c-1001/activity/new?branch=req-panel-tabs`. The panel's link button copies one for you.
+A link with `?branch=<id>` opens that variant, e.g. `/#/candidates/c-1001/activity/new?branch=req-panel-checklist`. The panel's link button copies one for you.
 
 The panel only shows for roles with the `branches.switch` permission, so you can demo a "clean" experience by switching to a role without it.
 
@@ -54,7 +54,7 @@ The panel only shows for roles with the `branches.switch` permission, so you can
      feature="req-panel"
      variants={{
        "req-panel-summary": <PanelSummary req={req} />,
-       "req-panel-tabs": <PanelTabs req={req} />,
+       "req-panel-checklist": <PanelTabs req={req} />,
        "req-panel-timeline": <PanelTimeline req={req} />,
      }}
    />
