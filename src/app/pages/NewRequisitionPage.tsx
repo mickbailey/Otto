@@ -110,11 +110,12 @@ export function NewRequisitionPage() {
 
   return (
     <>
-      <StickyBar title={title.trim() || "New requisition"} watchId="new-requisition-title">
+      <StickyBar width="form" title={title.trim() || "New requisition"} watchId="new-requisition-title">
         <Button variant="secondary" onClick={() => setConfirmCancel(true)}>Cancel</Button>
         <Button variant="primary" type="submit" form="new-requisition-form">Create requisition</Button>
       </StickyBar>
       <StandardPage
+        width="form"
         header={
           <PageHeader
             title="New requisition"

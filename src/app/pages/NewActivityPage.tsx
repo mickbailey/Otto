@@ -190,7 +190,7 @@ export function NewActivityPage() {
 
   return (
     <>
-      <StickyBar
+      <StickyBar width="form"
         title={c.name}
         watchId="new-activity-title"
         meta={
@@ -204,6 +204,7 @@ export function NewActivityPage() {
         <Button variant="primary" type="submit" form="new-activity-form">Submit</Button>
       </StickyBar>
       <StandardPage
+        width="form"
         header={
           <PageHeader
             title="New activity"

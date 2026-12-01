@@ -561,6 +561,7 @@
 /* Sticky team bar: the name and team collapse into a bar once the title scrolls away */
 .otto-sticky { position: sticky; top: 0; height: 0; z-index: 30; }
 .otto-sticky__bar { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: flex; align-items: center; gap: 24px; padding-block: 0; padding-inline: max(24px, calc((100% - 1400px) / 2 + 24px)); background: var(--otto-surface-900); border-bottom: 1px solid var(--otto-border); box-shadow: 0 8px 24px rgba(0,0,0,.45); transform: translateY(-100%); opacity: 0; visibility: hidden; transition: transform .28s ease, opacity .2s ease, visibility 0s linear .28s; }
+.otto-sticky--form .otto-sticky__bar { padding-inline: max(24px, calc((100% - 960px) / 2 + 24px)); }
 .otto-sticky.is-on .otto-sticky__bar { transform: none; opacity: 1; visibility: visible; transition: transform .28s ease, opacity .2s ease; }
 .otto-sticky__name { min-width: 0; font-size: 20px; font-weight: 500; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .otto-sticky .otto-stack { margin-top: 0; flex-shrink: 0; }

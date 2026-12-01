@@ -60,7 +60,7 @@ Every page uses the shell (see `docs/components/page-shell.md`):
 
 * **`StandardPage`** — the wrapper for page content; secondary context goes in a `SideSheet` (regular 480px or `size="large"` 960px)
 * **`PageHeader`** — Title Case title (no subhead), breadcrumb or back link, actions; the title and actions share one row, vertically centered
-* **`PageContainer`** — consistent page padding inside a 1400px max width
+* **`PageContainer`** — consistent page padding inside a 1400px max width (`width="form"` caps it at 960px; form pages use it on both `StandardPage` and `StickyBar`)
 
 `src/app/pages/design-system/PatternsLayoutsPage.tsx` is the living example.
 

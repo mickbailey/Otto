@@ -26,7 +26,7 @@ Don't use it:
 
 | Variant | Description |
 | --- | --- |
-| **Standard** | Header + content in a 1400px container |
+| **Standard** | Header + content in a 1400px container (`width="form"`: 960px, for form pages) |
 | **Card** | Titled content section |
 
 ## Anatomy

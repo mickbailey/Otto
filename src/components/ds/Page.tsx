@@ -35,7 +35,7 @@ export function PageHeader({ title, back, crumbs, actions, titleId }: { title: s
  * Carries the page title and the page's actions. Forms put Cancel and Submit here so they stay in reach on a long page.
  * Submit buttons outside the <form> need `form="<form id>"`.
  */
-export function StickyBar({ title, watchId, meta, children }: { title: string; watchId: string; /** Extra context after the title, such as a candidate's contact details. Hidden on narrow screens. */ meta?: ReactNode; children?: ReactNode }) {
+export function StickyBar({ title, watchId, meta, width = "page", children }: { title: string; watchId: string; /** "form" keeps the bar in the 960px form grid. */ width?: PageWidth; /** Extra context after the title, such as a candidate's contact details. Hidden on narrow screens. */ meta?: ReactNode; children?: ReactNode }) {
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const el = document.getElementById(watchId);
@@ -45,7 +45,7 @@ export function StickyBar({ title, watchId, meta, children }: { title: string; w
     return () => io.disconnect();
   }, [watchId]);
   return (
-    <div className={cx("otto-sticky", stuck && "is-on")} aria-hidden={!stuck}>
+    <div className={cx("otto-sticky", width === "form" && "otto-sticky--form", stuck && "is-on")} aria-hidden={!stuck}>
       <div className="otto-sticky__bar">
         <span className="otto-sticky__name">{title}</span>
         {meta && <span className="otto-sticky__meta">{meta}</span>}
@@ -55,14 +55,18 @@ export function StickyBar({ title, watchId, meta, children }: { title: string; w
   );
 }
 
+/** "page" caps content at 1400px; "form" at 960px, for pages that are mostly a form. */
+export type PageWidth = "page" | "form";
+const PAGE_MAX: Record<PageWidth, number> = { page: 1400, form: 960 };
+
 /** Scrollable content region with consistent page padding. */
-export function PageContainer({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("otto-page__main", className)} style={{ maxWidth: 1400, width: "100%", marginInline: "auto" }}>{children}</div>;
+export function PageContainer({ children, className, width = "page" }: { children: ReactNode; className?: string; width?: PageWidth }) {
+  return <div className={cx("otto-page__main", className)} style={{ maxWidth: PAGE_MAX[width], width: "100%", marginInline: "auto" }}>{children}</div>;
 }
 
 /** Preferred wrapper for every page: header + container. Secondary context goes in a SideSheet, not beside the page. */
-export function StandardPage({ header, children }: { header: ReactNode; children: ReactNode }) {
-  return <PageContainer>{header}{children}</PageContainer>;
+export function StandardPage({ header, children, width = "page" }: { header: ReactNode; children: ReactNode; width?: PageWidth }) {
+  return <PageContainer width={width}>{header}{children}</PageContainer>;
 }
 
 export function Card({ title, actions, children, padded = true, id }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; padded?: boolean; id?: string }) {
