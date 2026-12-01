@@ -15,7 +15,7 @@ Visual specs and usage. Rules live in [Page Shell](../components/page-shell.md).
 | --- | --- |
 | Side nav | 64px collapsed · 232px expanded (`--otto-sidenav-expanded`); add `.otto-app--nav-expanded` to `.otto-app` |
 | Top bar | 52px |
-| Max content width | 1400px |
+| Max content width | 1400px; 960px with `width="form"` (the sticky bar takes the same `width`) |
 | Sticky bar | 64px tall; content padded to align with the 1400px grid (`max(24px, (100% - 1400px) / 2 + 24px)`); background and shadow span the full width |
 | Form page panels | `Card`s 24px apart |
 
