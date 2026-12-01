@@ -3,7 +3,6 @@ import { createHashRouter, Link } from "react-router-dom";
 import { RequirePermission, RootLayout } from "./layout/RootLayout";
 import { HomePage } from "./pages/HomePage";
 import { CandidatesPage } from "./pages/CandidatesPage";
-import { CandidateDetailPage } from "./pages/CandidateDetailPage";
 import { NewActivityPage } from "./pages/NewActivityPage";
 import { NewRequisitionPage } from "./pages/NewRequisitionPage";
 import { AccountsPage, ConsultantsPage, ContactsPage, EmployeesPage, ReportsPage, RequisitionsPage, SettingsPage } from "./pages/WorkspacePages";
@@ -21,7 +20,6 @@ export const router = createHashRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "candidates", element: <RequirePermission permission="candidates.view"><CandidatesPage /></RequirePermission> },
-      { path: "candidates/:id", element: <RequirePermission permission="candidates.view"><CandidateDetailPage /></RequirePermission> },
       { path: "candidates/:id/activity/new", element: <RequirePermission permission="activity.create"><NewActivityPage /></RequirePermission> },
       { path: "requisitions/new", element: <RequirePermission permission="requisitions.manage"><NewRequisitionPage /></RequirePermission> },
       { path: "requisitions", element: <RequirePermission permission="requisitions.view"><RequisitionsPage /></RequirePermission> },
