@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  Autocomplete, Avatar, Button, Card, Checkbox, Dialog, EmptyState, Icon, IconButton, Input, Notice, PageHeader, RadioGroup, Select, SideSheet, StandardPage, StickyBar, Tag, Tags, Textarea, highlight, useSheetRoom, useToast,
+  AiThinking, AiWaves, Autocomplete, Avatar, Button, Card, Checkbox, Dialog, EmptyState, Icon, IconButton, Input, Notice, PageHeader, RadioGroup, Select, SideSheet, StandardPage, StickyBar, Tag, Tags, Textarea, highlight, useSheetRoom, useSimulatedAnswer, useToast, wordReveal,
 } from "../../components/ds";
 import { useRole } from "../../roles/roles";
 import { CANDIDATES, REQUISITIONS, type Requisition } from "../../data/sample";
@@ -30,26 +30,19 @@ function ReqHeader({ req }: { req: Requisition }) {
   );
 }
 
-function Questions({ req }: { req: Requisition }) {
+function PanelSummary({ req, reveal }: { req: Requisition; reveal: boolean }) {
+  // Every generated string in reading order, so the answer can arrive word by word.
+  const t = wordReveal([req.summary, ...req.questions.flatMap((q) => [`${q.topic}:`, `“${q.question}”`, `Listen for: ${q.listenFor}`])], reveal);
   return (
-    <ol className="otto-qlist">
-      {req.questions.map((q) => (
-        <li key={q.topic}><b>{q.topic}:</b> “{q.question}” <i>Listen for: {q.listenFor}</i></li>
-      ))}
-    </ol>
-  );
-}
-
-function PanelSummary({ req }: { req: Requisition }) {
-  return (
-    <div>
-      <ReqHeader req={req} />
-      <div className="otto-section">
-        <h3>What's this job really about?</h3>
-        <p>{req.summary}</p>
-        <h3>Screening questions</h3>
-        <Questions req={req} />
-      </div>
+    <div className="otto-section">
+      <h3 {...t.delay(0)}>What's this job really about?</h3>
+      <p>{t.words(0)}</p>
+      <h3 {...t.delay(1)}>Screening questions</h3>
+      <ol className="otto-qlist">
+        {req.questions.map((q, n) => (
+          <li key={q.topic} {...t.delay(1 + n * 3)}><b>{t.words(1 + n * 3)}</b> {t.words(2 + n * 3)} <i>{t.words(3 + n * 3)}</i></li>
+        ))}
+      </ol>
     </div>
   );
 }
@@ -59,7 +52,6 @@ function PanelChecklist({ req, onAddToNotes }: { req: Requisition; onAddToNotes:
   const toggle = (t: string) => setAsked((a) => (a.includes(t) ? a.filter((x) => x !== t) : [...a, t]));
   return (
     <div>
-      <ReqHeader req={req} />
       <div className="otto-section">
         <h3>In one sentence</h3>
         <p>{req.summary.split(". ")[0]}.</p>
@@ -99,6 +91,8 @@ export function NewActivityPage() {
   const [panelChoice, setPanelChoice] = useState<boolean | null>(null);
   const panelOpen = !!req && (panelChoice ?? room);
   const setPanelOpen = (v: boolean) => setPanelChoice(v);
+  const ai = useSimulatedAnswer();
+  const generating = ai.phase === "thinking" || ai.phase === "leaving";
   const { can } = useRole();
   const canRefs = can("references.complete");
 
@@ -172,18 +166,25 @@ export function NewActivityPage() {
     navigate("/candidates");
   };
 
-  const panel = req ? (
-    req.questions.length ? (
+  const answer = req && (generating ? (
+    <AiThinking leaving={ai.phase === "leaving"} />
+  ) : (
+    <div className="otto-ai-answer">
       <BranchSwitch
         feature="req-panel"
         variants={{
-          "req-panel-summary": <PanelSummary req={req} />,
-          "req-panel-checklist": <PanelChecklist req={req} onAddToNotes={(t) => setNotes((n) => (n ? `${n}\n${t}` : t))} />,
+          "req-panel-summary": <PanelSummary req={req} reveal={ai.phase === "answer"} />,
+          "req-panel-checklist": <div {...(ai.phase === "answer" ? { className: "otto-ai-word" } : {})}><PanelChecklist req={req} onAddToNotes={(t) => setNotes((n) => (n ? `${n}\n${t}` : t))} /></div>,
         }}
       />
-    ) : (
-      <div><ReqHeader req={req} /><div className="otto-section"><p className="otto-muted">A summary and screening questions haven't been written for this requisition yet.</p></div></div>
-    )
+      <div style={{ padding: "0 8px 24px" }}><Notice>Summary and screening questions use AI. Check for accuracy.</Notice></div>
+    </div>
+  ));
+  const panel = req ? (
+    <div>
+      <ReqHeader req={req} />
+      {req.questions.length ? answer : <div className="otto-section"><p className="otto-muted">A summary and screening questions haven't been written for this requisition yet.</p></div>}
+    </div>
   ) : (
     <EmptyState icon="badge" title="No requisition attached" text="Attach one to see a plain-language summary of the job and screening questions for this call." />
   );
@@ -238,7 +239,7 @@ export function NewActivityPage() {
               error={errors.req}
               options={REQUISITIONS}
               value={req}
-              onChange={(r) => { setReq(r); clear("req"); if (r) setPanelOpen(true); }}
+              onChange={(r) => { setReq(r); clear("req"); ai.start(r?.questions.length ? r.id : null); if (r) setPanelOpen(true); }}
               getKey={(r) => r.id}
               getLabel={(r) => r.title}
               getSearchText={(r) => `${r.title} ${r.client} ${r.am} ${r.hm} ${r.id}`}
@@ -353,9 +354,8 @@ export function NewActivityPage() {
         </form>
       </StandardPage>
 
-      <SideSheet open={panelOpen} onClose={() => setPanelOpen(false)} title="Attached requisition" bare>
+      <SideSheet open={panelOpen} onClose={() => setPanelOpen(false)} title="Attached requisition" bare motion backdrop={ai.phase !== "done" && <AiWaves key={req?.id} leaving={ai.phase === "answer"} />}>
         {panel}
-        {req && <div style={{ padding: "0 8px 24px" }}><Notice>Summary and screening questions use AI. Check for accuracy.</Notice></div>}
       </SideSheet>
 
       <Dialog

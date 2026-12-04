@@ -42,6 +42,8 @@ const SHEET_WIDTH: Record<SheetSize, number> = { regular: 480, large: 960 };
 /** The page content keeps at least this much width beside a coplanar sheet. */
 const MIN_CONTENT = 600;
 
+const SHEET_EXIT_MS = 500;
+
 const SheetSlotContext = createContext<HTMLElement | null>(null);
 
 /**
@@ -82,25 +84,33 @@ export function useSheetRoom(size: SheetSize = "regular"): boolean {
  * Panel from the trailing edge. Regular is 480px; large is 960px, for content that needs room.
  * `auto` (default) sits beside the page (coplanar, no scrim, page stays usable) when there is room, and floats over it (elevated, modal) otherwise.
  */
-export function SideSheet({ open, onClose, title, children, footer, size = "regular", mode = "auto", bare }: OverlayProps & { size?: SheetSize; mode?: "auto" | "coplanar" | "elevated"; bare?: boolean }) {
+export function SideSheet({ open, onClose, title, children, footer, size = "regular", mode = "auto", bare, motion, backdrop }: OverlayProps & { size?: SheetSize; mode?: "auto" | "coplanar" | "elevated"; bare?: boolean; /** Slides in and out with a slight overshoot, moving the page aside with it. */ motion?: boolean; /** Decoration behind the content, clipped to the sheet. */ backdrop?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const id = useId("sheet");
   const slot = useContext(SheetSlotContext);
   const room = useSheetRoom(size);
   const coplanar = !!slot && (mode === "coplanar" || (mode === "auto" && room));
-  useEscape(onClose, open && !coplanar);
+  const [closing, setClosing] = useState(false);
+  useEffect(() => {
+    if (!closing) return;
+    const t = setTimeout(() => { setClosing(false); onClose(); }, SHEET_EXIT_MS);
+    return () => clearTimeout(t);
+  }, [closing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const close = motion ? () => setClosing(true) : onClose;
+  useEscape(close, open && !coplanar);
   useFocusTrap(ref, open && !coplanar);
   if (!open) return null;
-  const cls = cx("otto-sidesheet", size === "large" && "otto-sidesheet--large", coplanar && "otto-sidesheet--coplanar", bare && "otto-sidesheet--bare");
+  const cls = cx("otto-sidesheet", size === "large" && "otto-sidesheet--large", coplanar && "otto-sidesheet--coplanar", bare && "otto-sidesheet--bare", motion && "otto-sidesheet--motion", closing && "is-closing");
   const header = (
     <div className="otto-sidesheet__header">
       <h2 id={id}>{title}</h2>
-      <IconButton icon="close" label="Close" onClick={onClose} />
+      <IconButton icon="close" label="Close" onClick={close} />
     </div>
   );
   /* A bare sheet's header scrolls away with the content instead of staying fixed. */
   const inner = (
     <>
+      {backdrop && <div className="otto-sidesheet__backdrop">{backdrop}</div>}
       {!bare && header}
       <div className="otto-sidesheet__body">{bare && header}{children}</div>
       {footer && <div className="otto-sidesheet__footer">{footer}</div>}
@@ -108,13 +118,13 @@ export function SideSheet({ open, onClose, title, children, footer, size = "regu
   );
   if (coplanar) {
     return createPortal(
-      <aside ref={ref} className={cls} aria-labelledby={id} onKeyDown={(e) => e.key === "Escape" && onClose()}>{inner}</aside>,
+      <aside ref={ref} className={cls} aria-labelledby={id} onKeyDown={(e) => e.key === "Escape" && close()}>{inner}</aside>,
       slot,
     );
   }
   return (
     <Portal>
-      <div className="otto-scrim otto-scrim--sheet" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="otto-scrim otto-scrim--sheet" onPointerDown={(e) => e.target === e.currentTarget && close()}>
         <div ref={ref} className={cls} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}>{inner}</div>
       </div>
     </Portal>

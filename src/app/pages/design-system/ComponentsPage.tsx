@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import {
-  Autocomplete, Avatar, AvatarStack, Badge, Banner, Button, Card, Checkbox, Count, DataTable, Dialog, EmptyState, ExpansionPanel, IconButton,
+  AiThinking, AiWaves, Autocomplete, Avatar, AvatarStack, Badge, Banner, Button, Card, Checkbox, Count, DataTable, Dialog, EmptyState, ExpansionPanel, IconButton,
   InPageNavigation, Input, MenuTrigger, Pill, RadioGroup, Select, SideSheet, Switch, Tabs, Tag, Tags, Textarea, Tooltip, useToast, type InPageSection,
 } from "../../../components/ds";
 import { REQUISITIONS, type Requisition } from "../../../data/sample";
@@ -15,6 +15,7 @@ const SECTIONS: InPageSection[] = [
   { id: "ds-menus", label: "Menus", icon: "moreVert" },
   { id: "ds-feedback", label: "Toasts and Banners", icon: "info" },
   { id: "ds-overlays", label: "Dialogs and Sheets", icon: "doc" },
+  { id: "ds-ai", label: "AI Thinking", icon: "sparkle" },
   { id: "ds-table", label: "Data Table", icon: "sort" },
   { id: "ds-expansion", label: "Expansion Panel", icon: "expandMore" },
   { id: "ds-inpage", label: "In-Page Navigation", icon: "place" },
@@ -191,6 +192,13 @@ export function ComponentsPage() {
             <Select label="Status" options={["Open", "Interviewing", "On hold"]} defaultValue="Interviewing" />
             <Textarea label="Internal notes" rows={4} />
           </SideSheet>
+        </Demo>
+
+        <Demo id="ds-ai" title="AI Thinking" usage="Waves behind a side sheet while content is generated. Use only for AI-written content.">
+          <div style={{ position: "relative", isolation: "isolate", overflow: "hidden", width: 262, height: 350, background: "var(--otto-surface-800)", borderRadius: "var(--otto-radius)" }}>
+            <div style={{ position: "absolute", inset: 0, zIndex: -1 }}><AiWaves /></div>
+            <AiThinking />
+          </div>
         </Demo>
 
         <Demo id="ds-table" title="Data Table" usage="Sortable columns (click a header), keyboard-activatable rows and pagination. Column headers in sentence case; numbers right-aligned.">

@@ -10,6 +10,7 @@ export { Menu, MenuTrigger, type MenuItem } from "./Menu";
 export { ToastProvider, useToast, type ToastVariant } from "./Toast";
 export { Dialog, SideSheet, SheetSlotProvider, useSheetRoom, Banner } from "./Overlay";
 export type { SheetSize } from "./Overlay";
+export { AiWaves, AiThinking, useSimulatedAnswer, wordReveal, type AiPhase } from "./AiThinking";
 export { DataTable, Pagination, type Column } from "./DataTable";
 export { NoteComposer, type NoteComposerProps } from "./NoteComposer";
 export { Autocomplete, highlight } from "./Autocomplete";

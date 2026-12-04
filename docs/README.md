@@ -17,6 +17,7 @@ Each component has two documents: **guidelines** (when and how to use it) and **
 | Empty State | [Guidelines](components/empty-state.md) | [Styling](styling/empty-state-styling.md) |
 | Expansion Panel | [Guidelines](components/expansion-panel.md) | [Styling](styling/expansion-panel-styling.md) |
 | Fields | [Guidelines](components/field.md) | [Styling](styling/field-styling.md) |
+| AI Thinking | [Guidelines](components/ai-thinking.md) | [Styling](styling/ai-thinking-styling.md) |
 | In-Page Navigation | [Guidelines](components/in-page-navigation.md) | [Styling](styling/in-page-navigation-styling.md) |
 | Menu | [Guidelines](components/menu.md) | [Styling](styling/menu-styling.md) |
 | Page Shell | [Guidelines](components/page-shell.md) | [Styling](styling/page-shell-styling.md) |
