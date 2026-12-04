@@ -381,7 +381,7 @@
 .otto-sidesheet--bare .otto-sidesheet__header { padding: var(--otto-space-4) var(--otto-space-2) 0 var(--otto-space-6); border-bottom: 0; }
 .otto-sidesheet--bare .otto-sidesheet__body { padding: 0; gap: 0; }
 .otto-sidesheet--bare .otto-section { padding-inline: var(--otto-space-6); }
-.otto-sidesheet--bare .otto-section:first-child { padding-top: var(--otto-space-2); }
+.otto-sidesheet--bare .otto-sidesheet__header + div > .otto-section:first-child { padding-top: var(--otto-space-2); }
 .otto-sidesheet--bare .otto-section p, .otto-sidesheet--bare .otto-qlist { font: var(--otto-text-body-lg); }
 .otto-sidesheet--bare .otto-meta { font-size: 14px; }
 .otto-sidesheet--large { width: min(960px, 100vw); }
@@ -389,6 +389,65 @@
 .otto-sidesheet--coplanar.otto-sidesheet--large { width: 960px; }
 .otto-sidesheet__body { flex: 1; }
 @keyframes otto-sheet-in { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Backdrop sits behind the content and is clipped to the sheet */
+.otto-sidesheet { position: relative; isolation: isolate; overflow: hidden; }
+.otto-sidesheet__backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+
+/* Motion sheet: slides in over .5s with a slight overshoot; coplanar sheets push the page aside as they go. The shadow covers the overshoot gap. */
+.otto-sheet-slot:has(.otto-sidesheet--motion) { overflow: clip; }
+.otto-sidesheet--motion { box-shadow: 24px 0 0 var(--otto-surface-800); animation: otto-sheet-enter .5s cubic-bezier(.25, 1.12, .4, 1) both; }
+.otto-sidesheet--motion.otto-sidesheet--coplanar { animation-name: otto-sheet-push; }
+.otto-sidesheet--motion.is-closing { animation: otto-sheet-leave .5s cubic-bezier(.45, 0, .55, 1) both; pointer-events: none; }
+.otto-sidesheet--motion.otto-sidesheet--coplanar.is-closing { animation-name: otto-sheet-pull; }
+@keyframes otto-sheet-enter { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes otto-sheet-leave { from { transform: none; } to { transform: translateX(100%); } }
+@keyframes otto-sheet-push { from { margin-right: -480px; } to { margin-right: 0; } }
+@keyframes otto-sheet-pull { from { margin-right: 0; } to { margin-right: -480px; } }
+
+/* ---------- AI thinking ---------- */
+/* Shoreline waves: a gradient anchored to each edge plus a diagonal one underneath. Geometry is relative to a 262 x 350 reference. */
+.otto-ai-waves { position: absolute; inset: 0; overflow: hidden; opacity: 0; animation: otto-ai-fade-in .34s .14s ease both; }
+.otto-ai-waves.is-leaving { animation: otto-ai-fade-out .58s .22s ease both; }
+.otto-ai-wave {
+  --wave: var(--otto-accent-200); --peak: .78; position: absolute; will-change: translate, scale, opacity;
+  background: radial-gradient(closest-side, rgb(from var(--wave) r g b / var(--peak)), rgb(from var(--wave) r g b / calc(var(--peak) * .72)) 32%, rgb(from var(--wave) r g b / calc(var(--peak) * .18)) 70%, rgb(from var(--wave) r g b / 0));
+}
+.otto-ai-wave--top, .otto-ai-wave--bottom { left: -26.34%; width: 152.67%; height: 46.86%; animation: otto-ai-sway-x 1.265s var(--otto-ai-sine) var(--d) infinite alternate, otto-ai-swell 1.265s var(--otto-ai-sine) calc(var(--d) - .6325s) infinite alternate; }
+.otto-ai-wave--left, .otto-ai-wave--right { top: -18.57%; width: 62.6%; height: 137.14%; animation: otto-ai-sway-y 1.265s var(--otto-ai-sine) var(--d) infinite alternate, otto-ai-swell 1.265s var(--otto-ai-sine) calc(var(--d) - .6325s) infinite alternate; }
+.otto-ai-wave--top { --d: 0s; top: -23.43%; }
+.otto-ai-wave--right { --d: -.6325s; --wave: var(--otto-accent-800); --peak: .9; right: -31.3%; }
+.otto-ai-wave--bottom { --d: -1.265s; --peak: .68; bottom: -23.43%; }
+.otto-ai-wave--left { --d: -1.8975s; --wave: var(--otto-accent-800); --peak: .85; left: -31.3%; }
+.otto-ai-wave--diagonal {
+  left: -49.24%; top: 22.86%; width: 198.47%; height: 54.29%; rotate: 53deg; animation: otto-ai-drift 1.47s var(--otto-ai-sine) infinite alternate;
+  background: radial-gradient(closest-side, rgb(from var(--otto-accent-200) r g b / .43), rgb(from var(--otto-accent-200) r g b / .3) 35%, rgb(from var(--otto-accent-200) r g b / .08) 72%, rgb(from var(--otto-accent-200) r g b / 0));
+}
+.otto-ai-waves { --otto-ai-sine: cubic-bezier(.37, 0, .63, 1); }
+@keyframes otto-ai-sway-x { from { translate: -12% -1.8%; scale: .93 .975; } to { translate: 12% 1.8%; scale: 1.07 1.025; } }
+@keyframes otto-ai-sway-y { from { translate: -1.8% -13.75%; scale: .975 .93; } to { translate: 1.8% 13.75%; scale: 1.025 1.07; } }
+@keyframes otto-ai-swell { from { opacity: .58; } to { opacity: .98; } }
+@keyframes otto-ai-drift { from { translate: -6.9% -25.3%; scale: .96; opacity: .82; } to { translate: 6.9% 25.3%; scale: 1.04; opacity: 1; } }
+@keyframes otto-ai-fade-in { from { opacity: 0; } to { opacity: .92; } }
+@keyframes otto-ai-fade-out { from { opacity: .92; } to { opacity: 0; } }
+@keyframes otto-ai-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes otto-ai-vanish { from { opacity: 1; } to { opacity: 0; } }
+.otto-ai-thinking { display: flex; align-items: center; gap: var(--otto-space-2); padding: var(--otto-space-4) var(--otto-space-6); font: var(--otto-text-body-lg); animation: otto-ai-appear .25s .37s ease both; }
+.otto-ai-thinking svg { width: 20px; height: 20px; }
+.otto-ai-thinking.is-leaving { animation: otto-ai-vanish .33s ease both; }
+.otto-ai-word { animation: otto-ai-appear .12s ease both; }
+.otto-ai-thinking, .otto-ai-answer { border-top: 1px solid var(--otto-border); }
+
+/* Reduced motion: still gradients, simple fades. Outweighs the global "no animation" rule. */
+@media (prefers-reduced-motion: reduce) {
+  .otto-theme .otto-sidesheet--motion { animation: otto-ai-appear .2s ease both !important; }
+  .otto-theme .otto-sidesheet--motion.is-closing { animation: otto-ai-vanish .2s ease both !important; }
+  .otto-theme .otto-ai-waves { animation: otto-ai-fade-in .34s .14s ease both !important; }
+  .otto-theme .otto-ai-waves.is-leaving { animation: otto-ai-fade-out .58s .22s ease both !important; }
+  .otto-theme .otto-ai-thinking { animation: otto-ai-appear .25s .37s ease both !important; }
+  .otto-theme .otto-ai-thinking.is-leaving { animation: otto-ai-vanish .33s ease both !important; }
+  .otto-theme .otto-ai-word { animation: otto-ai-appear .25s ease both !important; }
+}
 
 /* ---------- Expansion panel ---------- */
 .otto-expansion { background: var(--otto-surface-800); border-radius: var(--otto-radius-lg); }

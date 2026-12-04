@@ -39,6 +39,8 @@ Don't use it:
 
 `mode="auto"` (the default) picks coplanar when the content would keep at least 600px beside the sheet, otherwise elevated. Don't force a mode unless there's a reason. A sheet that opens in response to the user's work, such as a requisition summary after attaching a requisition, can open itself when coplanar (`useSheetRoom`) and should only open when the user asks for it if elevated.
 
+`motion` slides the sheet in and out with a slight overshoot, moving the page with it. `backdrop` takes decoration drawn behind the content, such as [AI Thinking](ai-thinking.md) waves. `bare` drops the header divider and lets the header scroll with the content.
+
 ## Anatomy
 
 | Part | Description |
