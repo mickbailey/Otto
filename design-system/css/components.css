@@ -500,16 +500,23 @@
   .otto-record__actions { margin-left: 0; width: 100%; }
 }
 
+/* Medium and small: the rail becomes a top bar with a menu button on the left and the user on the right.
+   The menu opens as a full-width list over the bar, with a chevron to close it. */
+.otto-topbar__menu, .otto-sidenav__close { display: none; }
+@container (max-width: 834px) {
+  .otto-app, .otto-app--nav-expanded { grid-template-columns: minmax(0, 1fr); position: relative; }
+  .otto-app .otto-topbar { height: 56px; justify-content: space-between; padding: 0 var(--otto-space-2) 0 var(--otto-space-4); background: var(--otto-surface-800); }
+  .otto-app .otto-topbar__menu { display: inline-flex; }
+  .otto-app .otto-sidenav { display: none; position: absolute; top: 0; left: 0; right: 0; z-index: 40; height: auto; overflow: visible; align-items: stretch; gap: var(--otto-space-2); padding: var(--otto-space-2); box-shadow: var(--otto-shadow-menu); }
+  .otto-app--menu-open .otto-sidenav { display: flex; }
+  .otto-app .otto-sidenav__item { width: auto; height: 48px; justify-content: flex-start; gap: var(--otto-space-3); padding: 0 var(--otto-space-2); }
+  .otto-app .otto-sidenav__label { display: inline; }
+  .otto-app .otto-sidenav__item--menu { display: none; }
+  .otto-app .otto-sidenav__close { display: inline-flex; }
+}
+
 /* ---------- Responsive (width of the .otto-theme container) ---------- */
 @container (max-width: 640px) {
-  .otto-app { grid-template-columns: minmax(0, 1fr); }
-  .otto-sidenav { flex-direction: row; justify-content: space-around; padding: 6px var(--otto-space-2); }
-  .otto-sidenav__item--menu { margin-bottom: 0; }
-  .otto-sidenav { height: auto; overflow: visible; }
-  .otto-app--nav-expanded { grid-template-columns: minmax(0, 1fr); }
-  .otto-app--nav-expanded .otto-sidenav { flex-direction: row; align-items: center; padding: 6px var(--otto-space-2); }
-  .otto-app--nav-expanded .otto-sidenav__item { width: var(--otto-control-lg); justify-content: center; padding: 0; }
-  .otto-app--nav-expanded .otto-sidenav__label, .otto-sidenav__item--menu { display: none; }
   .otto-page__main { padding: var(--otto-space-5) var(--otto-space-4) var(--otto-space-8); }
   .otto-page__head .otto-display { width: 100%; font-size: 24px; }
   .otto-field-row { grid-template-columns: minmax(0, 1fr); }
@@ -554,16 +561,16 @@
 .otto-phero { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 24px; padding: 0 24px; }
 .otto-phero__main { grid-column: 1 / span 4; padding: 24px 0 0; min-width: 0; }
 .otto-hero__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.otto-hero__title { font: var(--otto-text-headline); line-height: 1.2; margin: 0; }
+.otto-hero__title { font: var(--otto-text-display); margin: 0; }
 .otto-hero__rule { height: 0; margin: 16px 0; border: 0; border-top: 1px solid var(--otto-border); }
-/* The map bleeds off the right edge of the page: past the 24px padding, and past the 1400px grid when the page is wider than it. */
-.otto-phero__map { grid-column: 5 / span 2; margin-right: calc(-1 * (max(0px, (100cqw - 1400px) / 2) + 24px)); position: relative; min-height: 173px; overflow: hidden; background: var(--otto-surface-900); }
+/* The map sits in the header row above the aside column, inset like the cards below it. */
+.otto-phero__map { grid-column: 5 / span 2; position: relative; margin: 24px 0 0; min-height: 160px; overflow: hidden; border-radius: var(--otto-radius-lg); background: var(--otto-surface-900); }
 .otto-mapimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .otto-hero__pin { position: absolute; left: 50%; top: 50%; width: 22px; height: 30px; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 .otto-phero__nomap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--otto-on-surface-600); font: var(--otto-text-caption); background: var(--otto-on-surface-200); }
 .otto-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; }
-.otto-facts dt { font-size: 12px; font-weight: 600; line-height: 1.3; }
-.otto-facts dd { margin: 2px 0 0; line-height: 1.3; font-size: 14px; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.otto-facts dt { font: var(--otto-text-label); }
+.otto-facts dd { margin: 2px 0 0; font: var(--otto-text-body-lg); display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 
 .otto-stack { display: flex; align-items: center; margin: 12px 0 0; padding: 0; list-style: none; }
 .otto-stack li { position: relative; display: flex; }
@@ -579,37 +586,41 @@
 .otto-pbody > .otto-aside { grid-column: 5 / span 2; grid-row: 1; }
 .otto-aside { display: flex; flex-direction: column; gap: 16px; }
 .otto-actions { padding: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--otto-on-surface-200); box-shadow: none; }
-.otto-actions h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; }
+.otto-actions h2 { margin: 0 0 8px; font: var(--otto-text-label); }
 .otto-roles-col { display: flex; flex-direction: column; gap: 16px; }
 .otto-rolecard { padding: 12px; border: 1px solid transparent; transition: border-color .12s var(--otto-ease); }
 .otto-rolecard:hover { border-color: var(--otto-border); }
-.otto-rolecard h3 { margin: 0; font-size: 12px; font-weight: 600; }
+.otto-rolecard h3 { margin: 0; font: var(--otto-text-label); }
 .otto-rolecard__person { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .otto-rolecard__person .otto-avatar { --size: 40px; }
-.otto-rolecard__name { font-size: 14px; }
-.otto-rolecard__phone { font-size: 12px; margin-top: 2px; }
+.otto-rolecard__name { font: var(--otto-text-body-lg); }
+.otto-rolecard__phone { font: var(--otto-text-body); margin-top: 2px; }
 .otto-origin { position: relative; margin-top: 24px; padding: 44px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.otto-origin p { margin: 0; font-size: 12px; line-height: 1.5; }
+.otto-origin p { margin: 0; font: var(--otto-text-body-lg); }
 .otto-origin__av { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); display: inline-flex; }
 .otto-origin__av .otto-avatar { --size: 56px; }
 .otto-origin__badge { position: absolute; right: -6px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: var(--otto-on-surface-800); color: var(--otto-surface-900); box-shadow: 0 0 0 2px var(--otto-surface-800); display: inline-flex; align-items: center; justify-content: center; }
 .otto-tabs-card { padding: 16px; min-width: 0; }
+.otto-tabs-card .otto-tab { font: var(--otto-text-body-lg); }
+.otto-tabs-card .otto-tab[aria-selected="true"] { font-weight: var(--otto-weight-semibold); }
 
 /* Activity feed */
 .otto-day { margin-top: 0; }
-.otto-day__label { margin: 0; padding: 8px 0; font-size: 12px; font-weight: 400; color: var(--otto-on-surface-700); }
+.otto-day__label { margin: 0; padding: 8px 0; font: var(--otto-text-label); color: var(--otto-on-surface-700); }
 .otto-act { margin: 0 -8px; padding: 0; list-style: none; }
 .otto-act__item { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 8px; padding: 8px 8px 16px; border-radius: var(--otto-radius); transition: background-color .12s var(--otto-ease); }
 .otto-act__item:hover { background: var(--otto-on-surface-200); }
 .otto-act__item::before { content: ""; position: absolute; left: 23px; top: 48px; bottom: 4px; width: 1px; background: var(--otto-on-surface-300); }
-.otto-act__head { min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; }
+.otto-act__head { min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: var(--otto-text-body-lg); }
 .otto-act__head strong { font-weight: 600; }
+.otto-act__with { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .otto-act__head .otto-muted { color: var(--otto-on-surface-600); }
 .otto-act__time { margin-left: auto; color: var(--otto-on-surface-600); white-space: nowrap; }
-.otto-act__body { margin: 4px 0 0; font-size: 14px; line-height: 21px; }
+.otto-act__body { margin: 4px 0 0; font: var(--otto-text-body-lg); }
+.otto-act .otto-loc { font: var(--otto-text-body); }
 .otto-act mark { background: var(--otto-primary-200); color: var(--otto-on-surface-800); border-radius: 2px; padding: 0 1px; }
 .otto-loc { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px 0 4px; border-radius: var(--otto-radius-pill); border: 1px solid var(--otto-border); background: var(--otto-on-surface-200); font-size: 12px; white-space: nowrap; }
-.otto-feedcount { margin: 0; font-size: 14px; color: var(--otto-on-surface-500); }
+.otto-feedcount { margin: 0; font: var(--otto-text-body-lg); color: var(--otto-on-surface-500); }
 
 /* Contacts tab */
 .otto-people { margin: 0; padding: 0; list-style: none; }
@@ -631,27 +642,34 @@
 .otto-sticky .otto-stack li { opacity: 0; transform: translateY(8px) scale(.7); transition: opacity .2s ease, transform .45s cubic-bezier(.3, 1.6, .5, 1); transition-delay: calc(var(--i, 0) * 40ms + 100ms); }
 .otto-sticky.is-on .otto-stack li { opacity: 1; transform: none; }
 
+/* Medium: both columns stay, the aside narrows to two of the six columns. The time pins to the first line so the location pill can wrap beneath the names. */
 @container (max-width: 960px) {
-  .otto-pbody { grid-template-columns: minmax(0, 1fr); }
-  .otto-pbody > .otto-tabs-card, .otto-pbody > .otto-aside { grid-column: 1; grid-row: auto; }
-  .otto-aside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
-  .otto-roles-col { margin-top: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .otto-origin { grid-column: 1 / -1; margin-top: 24px; }
+  .otto-act__head { position: relative; padding-right: 88px; }
+  .otto-act__time { position: absolute; top: 0; right: 0; margin: 0; line-height: 32px; }
 }
+/* Small: one column. The actions come first, then the tabs, then the origin and role cards at full width. The header keeps the map beside the facts. */
 @container (max-width: 760px) {
-  .otto-phero { grid-template-columns: minmax(0, 1fr); padding: 0; }
-  .otto-phero__main { grid-column: 1; padding: 24px 24px 0; }
-  .otto-phero__map { grid-column: 1; margin: 16px 24px 0; height: 180px; border-radius: var(--otto-radius-lg); }
-  .otto-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .otto-aside, .otto-roles-col { grid-template-columns: minmax(0, 1fr); }
+  .otto-pbody { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .otto-aside { display: contents; }
+  .otto-pbody > .otto-tabs-card { grid-column: 1; grid-row: 2; }
+  .otto-pbody .otto-actions { grid-column: 1; grid-row: 1; }
+  .otto-pbody .otto-origin { grid-column: 1; grid-row: 3; margin-top: 8px; }
+  .otto-pbody .otto-roles-col { grid-column: 1; grid-row: 4; }
   .otto-person-row { grid-template-columns: 32px minmax(0, 1fr) auto; }
   .otto-person-row > .otto-muted { display: none; }
 }
 @container (max-width: 600px) {
-  .otto-phero__main { padding-left: 16px; padding-right: 16px; }
+  .otto-phero { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .otto-phero__main { grid-column: 1; padding: 24px 16px 0; }
   .otto-pbody { padding-left: 16px; padding-right: 16px; }
   .otto-phero__map { display: none; }
-  .otto-act__time { margin-left: 0; width: 100%; order: 5; font-size: 12px; }
+  /* Names, then who they met, then the location pill: one line each. The time stays pinned top right. */
+  .otto-act__by, .otto-act__with { flex: 0 0 100%; }
+  .otto-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .otto-facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px; }
+  .otto-facts dd { margin: 0; }
+  .otto-facts > div:nth-child(4) { order: 1; }
+  .otto-facts > div:nth-child(2), .otto-facts > div:nth-child(3) { order: 2; }
   .otto-sticky__meta { display: none; }
   .otto-sticky__bar { height: 56px; gap: 12px; padding: 0 16px; }
   .otto-sticky__name { font-size: 16px; }
