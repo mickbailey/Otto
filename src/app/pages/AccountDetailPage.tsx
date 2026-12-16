@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   Avatar, Button, DataTable, EmptyState, Icon, MenuTrigger, Tabs, Tag, useToast, type Column,
 } from "../../components/ds";
-import { ACCOUNTS, CONTACTS, REQUISITIONS, accountDetail, type AccountActivity, type Requisition } from "../../data/sample";
+import { ACCOUNTS, CONTACTS, REQUISITIONS, accountDetail, type AccountActivity, type LoggedActivity, type Requisition } from "../../data/sample";
 import { useRole } from "../../roles/roles";
 import mapImage from "../../assets/planet-express-map.jpg";
 
@@ -110,7 +110,8 @@ function ActivityTab({ days, total }: { days: Array<{ day: string; items: Accoun
                   <Avatar name={a.by} navy />
                   <div>
                     <div className="otto-act__head">
-                      <strong>{a.by}</strong><span className="otto-muted">{a.verb}</span><strong>{a.with}</strong>
+                      <strong className="otto-act__by">{a.by}</strong>
+                      <span className="otto-act__with"><span className="otto-muted">{a.verb}</span><strong>{a.with}</strong></span>
                       <span className="otto-loc"><Icon name="place" size={12} />{a.office}</span>
                       <span className="otto-act__time">{a.time}</span>
                     </div>
@@ -127,6 +128,13 @@ function ActivityTab({ days, total }: { days: Array<{ day: string; items: Accoun
   );
 }
 
+/** Puts a newly logged activity first in its day, adding the day at the top when the feed has none yet. */
+function withLogged(days: Array<{ day: string; items: AccountActivity[] }>, { day, item }: LoggedActivity) {
+  return days.some((d) => d.day === day)
+    ? days.map((d) => (d.day === day ? { ...d, items: [item, ...d.items] } : d))
+    : [{ day, items: [item] }, ...days];
+}
+
 /* ---------- Page ---------- */
 
 export function AccountDetailPage() {
@@ -140,6 +148,9 @@ function AccountView({ id }: { id: string }) {
   const toast = useToast();
   const { can } = useRole();
   const account = ACCOUNTS.find((a) => a.id === id);
+  const location = useLocation();
+  // An activity just logged from the form arrives in the navigation state and joins the top of the feed.
+  const [logged] = useState<LoggedActivity | null>(() => (location.state as { logged?: LoggedActivity } | null)?.logged ?? null);
   const [tab, setTab] = useState("activity");
   const [stuck, setStuck] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -164,14 +175,15 @@ function AccountView({ id }: { id: string }) {
     );
   }
 
-  const d = accountDetail(account.id, account.am);
+  const base = accountDetail(account.id, account.am);
+  const d = logged ? { ...base, activityTotal: base.activityTotal + 1, activity: withLogged(base.activity, logged) } : base;
   const actions = [
     { value: "agreements", label: "Manage agreements" },
     { value: "requisition", label: "Add a requisition" },
   ];
   const runAction = (v: string) => {
     if (v === "requisition") navigate("/requisitions");
-    else if (v === "activity") toast.info("Logging activity from an account isn't part of this prototype yet");
+    else if (v === "activity") navigate(`/accounts/${account.id}/activity/new`);
     else toast.info("Agreements open in the contracts system");
   };
 
@@ -217,16 +229,16 @@ function AccountView({ id }: { id: string }) {
           <hr className="otto-hero__rule" />
           <dl className="otto-facts">
             <div><dt>Industry</dt><dd>{account.industry}</dd></div>
-            <div><dt>Headquarters</dt><dd><FlagUS />{account.hq}</dd></div>
-            <div><dt>Contractors</dt><dd>{d.contractors}</dd></div>
             <div><dt>YTD revenue</dt><dd>{d.revenue}</dd></div>
+            <div><dt>Contractors</dt><dd>{d.contractors}</dd></div>
+            <div><dt>Headquarters</dt><dd><FlagUS />{account.hq}</dd></div>
           </dl>
         </div>
         <figure className="otto-phero__map">
           {d.map ? (
             <>
               <img className="otto-mapimg" src={mapImage} alt={d.mapAlt ?? ""} />
-              <svg className="otto-hero__pin" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C4.5 21.5 1 16 1 11a11 11 0 0 1 22 0c0 5-3.5 10.5-11 20z" fill="var(--otto-destructive-800)" stroke="var(--otto-surface-900)" strokeWidth="1.5" /><circle cx="12" cy="11" r="4" fill="var(--otto-surface-900)" opacity=".45" /></svg>
+              <svg className="otto-hero__pin" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C4.5 21.5 1 16 1 11a11 11 0 0 1 22 0c0 5-3.5 10.5-11 20z" fill="var(--otto-warning-800)" stroke="var(--otto-surface-900)" strokeWidth="1.5" /><circle cx="12" cy="11" r="4" fill="var(--otto-surface-900)" opacity=".45" /></svg>
             </>
           ) : (
             <span className="otto-phero__nomap"><Icon name="mPlace" size={28} />{account.hq}</span>

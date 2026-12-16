@@ -279,6 +279,10 @@ export const NOTICE: Record<string, string> = {
 /* ---------------- Account detail (account page) ---------------- */
 
 export interface AccountActivity { by: string; verb: string; with: string; office: string; time: string; note: string }
+/** An activity logged from the new activity form, waiting to join the account feed. */
+export interface LoggedActivity { day: string; item: AccountActivity }
+/** The feed's label for the current day in the prototype's calendar. */
+export const TODAY_LABEL = "Today, Nov 23";
 export interface AccountDetail {
   team: string[];
   teamSize: number;
@@ -310,11 +314,11 @@ export const ACCOUNT_DETAILS: Record<string, AccountDetail> = {
     origin: { year: 2012, by: "Arika Zimm" },
     activityTotal: 89,
     activity: [
-      { day: "Today • Nov 23", items: [
+      { day: "Today, Nov 23", items: [
         { by: "Jordan Ellis", verb: "meeting with", with: "Taylor Lee", office: "Dallas", time: "10:30 AM", note: "Mike and Taylor coordinated start timing, onboarding, and conversion expectations for several Red Oak and Irving positions, including an immediate backfill and offers for Francisco Olivarez and Heun Park. Mike will identify candidates and begin recruiting while Taylor tracks HR, acceptance, and background-check progress." },
         { by: "Stacy Jones", verb: "meeting with", with: "Taz Priya", office: "New York", time: "10:00 AM", note: "sync re Taz and vendor performance. need Taz to improve onsite presence. Chris, Nick, Milo doing great." },
       ] },
-      { day: "Yesterday • Nov 22", items: [
+      { day: "Yesterday, Nov 22", items: [
         { by: "Jordan Ellis", verb: "meeting with", with: "Dana Copper", office: "Dallas", time: "5:30 PM", note: "call w/ Dana re Q4 volume. peak starts early Dec, needs 15 extra pickers on 2nd shift at Newark. sending headcount plan Fri." },
         { by: "Hannah Wilks", verb: "meeting with", with: "Yesenia Bayle", office: "New York", time: "5:30 PM", note: "Yesenia confirmed the telematics budget is on the Dec 8 board agenda." },
       ] },

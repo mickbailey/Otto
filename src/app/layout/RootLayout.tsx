@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Avatar, EmptyState, Icon, MenuTrigger, SheetSlotProvider, ToastProvider, useToast, type IconName } from "../../components/ds";
 import { ROLES, ROLE_INFO, ROLE_NAV, RoleProvider, useRole, type NavItemId, type Permission } from "../../roles/roles";
 import { BranchPanel, BranchProvider } from "../../branching/BranchContext";
@@ -21,7 +21,7 @@ export const NAV: Record<NavItemId, NavItem> = {
 
 const NAV_KEY = "otto-nav-expanded";
 
-function SideNav({ expanded, onToggle }: { expanded: boolean; onToggle: () => void }) {
+function SideNav({ expanded, onToggle, onClose }: { expanded: boolean; onToggle: () => void; onClose: () => void }) {
   const { can, role } = useRole();
   const items = ROLE_NAV[role].map((id) => NAV[id]).filter((n) => !n.permission || can(n.permission));
   return (
@@ -36,6 +36,10 @@ function SideNav({ expanded, onToggle }: { expanded: boolean; onToggle: () => vo
         onClick={onToggle}
       >
         <Icon name={expanded ? "mMenuOpen" : "mMenu"} size={24} />
+      </button>
+      {/* Small screens only: the menu opens as a list under the top bar, and this closes it. */}
+      <button type="button" className="otto-sidenav__item otto-sidenav__close" aria-label="Close navigation" title="Close navigation" onClick={onClose}>
+        <Icon name="mExpandLess" size={24} />
       </button>
       {items.map((n) => (
         <NavLink
@@ -96,13 +100,27 @@ function Shell() {
     try { localStorage.setItem(NAV_KEY, e ? "0" : "1"); } catch { /* ignore */ }
     return !e;
   });
+  // Small screens collapse the rail into a menu button in the top bar. It closes after you pick a page, or on Escape.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+  const cls = ["otto-app", expanded && "otto-app--nav-expanded", menuOpen && "otto-app--menu-open"].filter(Boolean).join(" ");
   return (
-    <div className={expanded ? "otto-app otto-app--nav-expanded" : "otto-app"} style={{ minHeight: "100vh" }}>
+    <div className={cls} style={{ minHeight: "100vh" }}>
       <a href="#main" className="otto-sr" style={{ position: "absolute" }} onFocus={(e) => e.currentTarget.classList.remove("otto-sr")} onBlur={(e) => e.currentTarget.classList.add("otto-sr")}>Skip to content</a>
       <SheetSlotProvider>
-      <SideNav expanded={expanded} onToggle={toggle} />
+      <SideNav expanded={expanded} onToggle={toggle} onClose={() => setMenuOpen(false)} />
       <div className="otto-app__main">
         <header className="otto-topbar">
+          <button type="button" className="otto-icon-btn otto-icon-btn--ghost otto-topbar__menu" aria-expanded={menuOpen} aria-controls="otto-sidenav" aria-label="Open navigation" title="Open navigation" onClick={() => setMenuOpen(true)}>
+            <Icon name="mMenu" size={24} />
+          </button>
           <UserMenu />
         </header>
         <main id="main" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
