@@ -170,6 +170,8 @@ export function NewActivityPage() {
   const [next, setNext] = useState({ currency: "USD", rate: "", unit: "yearly" as "yearly" | "hourly", notProvided: false });
   const [recruiterNotes, setRecruiterNotes] = useState("");
 
+  // A gentle shake draws the eye to the requisition card until the viewer interacts with it.
+  const [nudge, setNudge] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const [confirmCancel, setConfirmCancel] = useState(false);
   const clear = (k: string) => setErrors((e) => (e[k] ? { ...e, [k]: "" } : e));
@@ -260,6 +262,7 @@ export function NewActivityPage() {
             </div>
           </Card>
 
+          <div className={nudge ? "otto-nudge" : undefined} onFocusCapture={() => setNudge(false)} onPointerDownCapture={() => setNudge(false)}>
           <Card title="Attach a requisition" id="sec-requisition">
             <Autocomplete<Requisition>
               id="requisition"
@@ -282,6 +285,7 @@ export function NewActivityPage() {
               )}
             />
           </Card>
+          </div>
 
           <Card title="Candidate Details" id="sec-candidate">
             <RadioGroup label="In the job market?" name="in-market" required inline options={YES_NO} value={inMarket} error={errors.inMarket} onChange={(v) => { setInMarket(v); clear("inMarket"); }} />
