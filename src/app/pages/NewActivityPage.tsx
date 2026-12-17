@@ -1,22 +1,80 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  AiThinking, AiWaves, Autocomplete, Avatar, Button, Card, Checkbox, Dialog, EmptyState, Icon, IconButton, Input, Notice, PageHeader, RadioGroup, Select, SideSheet, StandardPage, StickyBar, Tag, Tags, Textarea, highlight, useSheetRoom, useSimulatedAnswer, useToast, wordReveal,
+  AiThinking, AiWaves, Autocomplete, Avatar, Button, Card, Checkbox, Dialog, EmptyState, Icon, IconButton, Input, Notice, PageHeader, RadioGroup, Select, SideSheet, StandardPage, StickyBar, Textarea, highlight, useSheetRoom, useSimulatedAnswer, useToast, wordReveal,
 } from "../../components/ds";
-import { useRole } from "../../roles/roles";
 import { CANDIDATES, REQUISITIONS, type Requisition } from "../../data/sample";
 import { BranchSwitch } from "../../branching/BranchContext";
 
-const ACTIVITY_TYPES = ["Candidate profile (CPF)", "Call", "Note", "Submittal", "Interview"];
 const COUNTRIES = ["Canada", "India", "Mexico", "United Kingdom", "United States"];
-const RELATIONSHIPS = ["Manager", "Peer", "Direct report", "Client"];
 const MAX_CITIES = 3;
-const MAX_REFERENCES = 3;
+const MAX_JOBS = 5;
 const YES_NO = [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }];
+const JOB_TYPES = [{ value: "perm", label: "Perm" }, { value: "contract", label: "Contract" }];
+const NOTICE_OPTIONS = [
+  { value: "none", label: "No notice period" },
+  { value: "serving", label: "Currently service notice period" },
+  { value: "required", label: "Required to serve notice period" },
+];
+const WORKPLACES = ["Onsite", "Remote", "Hybrid"];
+const LENGTH_UNITS = ["years", "months"];
+const RELOCATE_OPTIONS = [{ value: "anywhere", label: "Yes, anywhere" }, { value: "cities", label: "Yes, to specific cities" }, { value: "no", label: "No" }];
 
-interface Reference { name: string; relationship: string; email: string; phone: string }
-const emptyReference = (): Reference => ({ name: "", relationship: "", email: "", phone: "" });
+/** Made-up currencies. `perUsd` is how many of the currency one US dollar buys; `yearly` is the label for an annual rate. */
+const CURRENCIES: Record<string, { label: string; symbol: string; perUsd: number; yearly: string; scale: number }> = {
+  USD: { label: "USD – US Dollar ($)", symbol: "$", perUsd: 1, yearly: "K/yr", scale: 1000 },
+  INR: { label: "INR – Indian Rupee (₹)", symbol: "₹", perUsd: 89.7, yearly: "LPA/yr", scale: 100000 },
+  CAD: { label: "CAD – Canadian Dollar ($)", symbol: "$", perUsd: 1.38, yearly: "K/yr", scale: 1000 },
+  GBP: { label: "GBP – British Pound (£)", symbol: "£", perUsd: 0.79, yearly: "K/yr", scale: 1000 },
+  MXN: { label: "MXN – Mexican Peso ($)", symbol: "$", perUsd: 18.2, yearly: "K/yr", scale: 1000 },
+};
+const HOURS_PER_YEAR = 2200;
+
+/** Yearly and hourly US dollar figures for a rate typed in the chosen currency and unit. */
+function toUsd(rate: string, currency: string, unit: "yearly" | "hourly") {
+  const n = parseFloat(rate);
+  const c = CURRENCIES[currency]!;
+  if (!rate.trim() || Number.isNaN(n)) return null;
+  const yearlyLocal = unit === "yearly" ? n * c.scale : n * HOURS_PER_YEAR;
+  const yearly = yearlyLocal / c.perUsd;
+  return { yearly: Math.round(yearly / 100) * 100, hourly: yearly / HOURS_PER_YEAR };
+}
+const usd = (n: number, digits = 0) => `$${n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+
+interface Job {
+  title: string; company: string; current: boolean;
+  currency: string; rate: string; unit: "yearly" | "hourly"; notProvided: boolean;
+  length: string; lengthUnit: string; type: string; duties: string;
+}
+const emptyJob = (): Job => ({ title: "", company: "", current: false, currency: "USD", rate: "", unit: "yearly", notProvided: false, length: "", lengthUnit: "years", type: "", duties: "" });
 type Errors = Record<string, string>;
+
+/** Currency, rate and unit, with the converted US dollar figures beside them. */
+function RateFields({ idPrefix, currency, rate, unit, notProvided, error, onChange }: {
+  idPrefix: string; currency: string; rate: string; unit: "yearly" | "hourly"; notProvided: boolean; error?: string;
+  onChange: (patch: { currency?: string; rate?: string; unit?: "yearly" | "hourly"; notProvided?: boolean }) => void;
+}) {
+  const c = CURRENCIES[currency]!;
+  const converted = notProvided ? null : toUsd(rate, currency, unit);
+  const figure = (label: string, value: string) => (
+    <div className="otto-field" aria-live="polite"><span className="otto-label">{label}</span><span className="otto-rate__value">{value}</span></div>
+  );
+  return (
+    <div className="otto-rate">
+      <div className="otto-rate__currency">
+        <Select id={`${idPrefix}-currency`} label="Currency" required options={Object.entries(CURRENCIES).map(([value, v]) => ({ value, label: v.label }))} value={currency} onChange={(e) => onChange({ currency: e.target.value })} />
+      </div>
+      <Input id={`${idPrefix}-rate`} label={`Rate (${c.symbol})`} required={!notProvided} type="number" min={0} step="any" inputMode="decimal" disabled={notProvided} value={notProvided ? "" : rate} error={error} onChange={(e) => onChange({ rate: e.target.value })} />
+      <Select id={`${idPrefix}-unit`} label="Per" disabled={notProvided} options={[{ value: "yearly", label: "Year" }, { value: "hourly", label: "Hour" }]} value={unit} onChange={(e) => onChange({ unit: e.target.value as "yearly" | "hourly" })} />
+      <div className="otto-rate__to">
+        <Icon name="arrowForward" size={20} />
+        {figure("Yearly USD", converted ? usd(converted.yearly) : "–")}
+      </div>
+      {figure("Hourly USD", converted ? usd(converted.hourly, 2) : "–")}
+      <div className="otto-rate__none"><Checkbox label="Not provided" checked={notProvided} onChange={(e) => onChange({ notProvided: e.target.checked })} /></div>
+    </div>
+  );
+}
 
 /* ---------- Right-hand panel variants (see branching/branches.ts) ---------- */
 
@@ -93,45 +151,24 @@ export function NewActivityPage() {
   const setPanelOpen = (v: boolean) => setPanelChoice(v);
   const ai = useSimulatedAnswer();
   const generating = ai.phase === "thinking" || ai.phase === "leaving";
-  const { can } = useRole();
-  const canRefs = can("references.complete");
-
-  // Activity
-  const [type, setType] = useState("");
-  const [date, setDate] = useState("2026-11-09");
-  const [notes, setNotes] = useState("");
 
   // Candidate details. Country and city are pre-filled from the candidate's location.
   const [inMarket, setInMarket] = useState("");
-  const [why, setWhy] = useState("");
-  const [looking, setLooking] = useState("");
-  const [country, setCountry] = useState(c.location.endsWith(", TX") || /, [A-Z]{2}$/.test(c.location) ? "United States" : "");
+  const [country, setCountry] = useState(/, [A-Z]{2}$/.test(c.location) ? "United States" : "");
   const [city, setCity] = useState(c.location.split(",")[0]!.trim());
   const [relocate, setRelocate] = useState("");
   const [cities, setCities] = useState<string[]>([""]);
-  const [education, setEducation] = useState(c.education);
 
-  // Current job. Role and company are pre-filled by splitting the candidate's current role.
-  const [role, setRole] = useState(c.currentRole.split(",")[0]!.trim());
-  const [company, setCompany] = useState(c.currentRole.split(",").slice(1).join(",").trim());
-  const [pay, setPay] = useState("");
-  const [duties, setDuties] = useState("");
-  const [jobStart, setJobStart] = useState("");
-  const [notice, setNotice] = useState("");
-  const [noticeEnd, setNoticeEnd] = useState("");
+  // Job details. The first job is pre-filled by splitting the candidate's current role.
+  const [jobs, setJobs] = useState<Job[]>([{ ...emptyJob(), title: c.currentRole.split(",")[0]!.trim(), company: c.currentRole.split(",").slice(1).join(",").trim(), current: true }]);
+  const setJob = (i: number, patch: Partial<Job>) => setJobs((js) => js.map((j, k) => (k === i ? { ...j, ...patch } : j)));
 
-  // Next opportunity. The start date follows the notice end date until someone sets it themselves.
-  const [wantPay, setWantPay] = useState(c.desiredPay);
-  const [target, setTarget] = useState("");
-  const [nextStart, setNextStart] = useState("2026-12-01");
-  const [nextStartTouched, setNextStartTouched] = useState(false);
-  const [years, setYears] = useState("");
-  const startFromNotice = notice === "yes" && !!noticeEnd && !nextStartTouched;
-  const startDate = startFromNotice ? noticeEnd : nextStart;
-
-  // References (recruiters only)
-  const [refs, setRefs] = useState<Reference[]>([emptyReference()]);
-  const setRef = (i: number, patch: Partial<Reference>) => setRefs((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  // Next opportunity
+  const [notice, setNotice] = useState("none");
+  const [availability, setAvailability] = useState("2026-12-01");
+  const [workplace, setWorkplace] = useState<string[]>([]);
+  const [next, setNext] = useState({ currency: "USD", rate: "", unit: "yearly" as "yearly" | "hourly", notProvided: false });
+  const [recruiterNotes, setRecruiterNotes] = useState("");
 
   const [errors, setErrors] = useState<Errors>({});
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -144,19 +181,11 @@ export function NewActivityPage() {
     if (!req) found.push(["req", "requisition", "Attach the requisition this activity is for."]);
     if (!inMarket) found.push(["inMarket", "in-market-yes", "Say whether the candidate is in the job market."]);
     if (!country) found.push(["country", "country", "Choose the country the candidate is in."]);
-    if (!city.trim()) found.push(["city", "city", "Enter the city the candidate is in."]);
+    if (!city.trim()) found.push(["city", "city", "Enter the city or region the candidate is in."]);
     if (relocate === "cities" && !cities.some((x) => x.trim())) found.push(["cities", "reloc-city-0", "Enter at least one city, or choose anywhere."]);
-    if (canRefs) {
-      const i = refs.findIndex((r) => !r.name.trim() || !r.relationship || !r.email.trim());
-      if (i >= 0) {
-        const r = refs[i]!;
-        const field = !r.name.trim() ? "name" : !r.relationship ? "relationship" : "email";
-        const msg = field === "name" ? "Enter the reference's name." : field === "relationship" ? "Choose how the reference knows the candidate." : "Enter an email address so the reference can be reached.";
-        found.push([`ref-${i}-${field}`, `ref-${i}-${field}`, msg]);
-      }
-    }
-    if (!type) found.push(["type", "activity-type", "Choose the type of activity you're logging."]);
-    if (!notes.trim()) found.push(["notes", "activity-notes", "Add a few words about what happened, so the next person has context."]);
+    jobs.forEach((j, i) => { if (!j.notProvided && !j.rate.trim()) found.push([`job-${i}-rate`, `job-${i}-rate`, "Enter the rate for this job, or check Not provided."]); });
+    if (!availability) found.push(["availability", "availability", "Enter when the candidate can start."]);
+    if (!next.notProvided && !next.rate.trim()) found.push(["next-rate", "next-rate", "Enter the rate the candidate wants, or check Not provided."]);
     setErrors(Object.fromEntries(found.map(([k, , m]) => [k, m])));
     if (found.length) {
       document.getElementById(found[0]![1])?.focus();
@@ -174,7 +203,7 @@ export function NewActivityPage() {
         feature="req-panel"
         variants={{
           "req-panel-summary": <PanelSummary req={req} reveal={ai.phase === "answer"} />,
-          "req-panel-checklist": <div {...(ai.phase === "answer" ? { className: "otto-ai-word" } : {})}><PanelChecklist req={req} onAddToNotes={(t) => setNotes((n) => (n ? `${n}\n${t}` : t))} /></div>,
+          "req-panel-checklist": <div {...(ai.phase === "answer" ? { className: "otto-ai-word" } : {})}><PanelChecklist req={req} onAddToNotes={(t) => setRecruiterNotes((n) => (n ? `${n}\n${t}` : t))} /></div>,
         }}
       />
       <div style={{ padding: "0 8px 24px" }}><Notice>Summary and screening questions use AI. Check for accuracy.</Notice></div>
@@ -227,6 +256,7 @@ export function NewActivityPage() {
               <strong>{c.name}</strong>
               <a href={`mailto:${c.email}`}><Icon name="mail" size={18} />{c.email}</a>
               <a href={`tel:${c.phone.replace(/\D/g, "")}`}><Icon name="phone" size={18} />{c.phone}</a>
+              <a href="#resume" onClick={(e) => { e.preventDefault(); toast.info(`${c.name}'s resume would download here`); }}><Icon name="download" size={18} />Resume</a>
             </div>
           </Card>
 
@@ -254,24 +284,12 @@ export function NewActivityPage() {
           </Card>
 
           <Card title="Candidate Details" id="sec-candidate">
-            <RadioGroup label="Is the candidate in the job market?" name="in-market" required inline options={YES_NO} value={inMarket} error={errors.inMarket} onChange={(v) => { setInMarket(v); clear("inMarket"); }} />
-            {inMarket === "yes" && (
-              <>
-                <Textarea label="Why they're in the market" rows={3} value={why} onChange={(e) => setWhy(e.target.value)} />
-                <Textarea label="What they're looking for" rows={3} value={looking} onChange={(e) => setLooking(e.target.value)} />
-              </>
-            )}
+            <RadioGroup label="In the job market?" name="in-market" required inline options={YES_NO} value={inMarket} error={errors.inMarket} onChange={(v) => { setInMarket(v); clear("inMarket"); }} />
             <div className="otto-field-row">
               <Select id="country" label="Country" required emptyOption options={COUNTRIES} value={country} error={errors.country} onChange={(e) => { setCountry(e.target.value); clear("country"); }} />
-              <Input id="city" label="City" required value={city} error={errors.city} onChange={(e) => { setCity(e.target.value); clear("city"); }} />
+              <Input id="city" label="City/region" required value={city} error={errors.city} onChange={(e) => { setCity(e.target.value); clear("city"); }} />
             </div>
-            <RadioGroup
-              label="Willing to relocate?"
-              name="relocate"
-              value={relocate}
-              onChange={setRelocate}
-              options={[{ value: "no", label: "No" }, { value: "cities", label: "Yes, to specific cities" }, { value: "anywhere", label: "Yes, anywhere" }]}
-            />
+            <RadioGroup label="Willing to relocate?" name="relocate" inline value={relocate} onChange={setRelocate} options={RELOCATE_OPTIONS} />
             {relocate === "cities" && (
               <div className="flex flex-col gap-3">
                 {cities.map((v, i) => (
@@ -286,69 +304,67 @@ export function NewActivityPage() {
                 <p className="otto-field__help">Up to {MAX_CITIES} cities.</p>
               </div>
             )}
-            <Select label="Education" emptyOption options={["BS, Computer Engineering", "BS, Electrical Engineering", "BS, Computer Science", "MS, Computer Engineering", "MS, Electrical Engineering", "Other"]} value={education} onChange={(e) => setEducation(e.target.value)} />
-            <div className="otto-field">
-              <span className="otto-label">Skill sets</span>
-              <Tags>{c.skills.map((s) => <Tag key={s}>{s}</Tag>)}</Tags>
-            </div>
           </Card>
 
-          <Card title="Current Job" id="sec-current-job">
-            <div className="otto-field-row">
-              <Input label="Role" value={role} onChange={(e) => setRole(e.target.value)} />
-              <Input label="Company" value={company} onChange={(e) => setCompany(e.target.value)} />
-            </div>
-            <div className="otto-field-row">
-              <Input label="Pay" value={pay} onChange={(e) => setPay(e.target.value)} helper="Annual salary or hourly rate." />
-              <Input label="Start date" type="date" value={jobStart} onChange={(e) => setJobStart(e.target.value)} />
-            </div>
-            <Textarea label="Responsibilities" rows={4} value={duties} onChange={(e) => setDuties(e.target.value)} />
-            <RadioGroup label="Do they have to give notice?" name="notice" inline options={YES_NO} value={notice} onChange={setNotice} />
-            {notice === "yes" && <Input label="Notice end date" type="date" value={noticeEnd} onChange={(e) => setNoticeEnd(e.target.value)} />}
-          </Card>
+          {jobs.map((j, i) => (
+            <Card
+              key={i}
+              id={`sec-job-${i}`}
+              title={`Job details (${i + 1})`}
+              actions={jobs.length > 1 ? <IconButton icon="delete" label={`Remove job ${i + 1}`} onClick={() => setJobs((js) => js.filter((_, k) => k !== i))} /> : undefined}
+            >
+              <div className="otto-field-row">
+                <Input label="Job title" value={j.title} onChange={(e) => setJob(i, { title: e.target.value })} />
+                <Input label="Company" value={j.company} onChange={(e) => setJob(i, { company: e.target.value })} />
+              </div>
+              <Checkbox label="Currently works here" checked={j.current} onChange={(e) => setJob(i, { current: e.target.checked })} />
+              <RateFields
+                idPrefix={`job-${i}`}
+                currency={j.currency} rate={j.rate} unit={j.unit} notProvided={j.notProvided}
+                error={errors[`job-${i}-rate`]}
+                onChange={(patch) => { setJob(i, patch); if (patch.rate !== undefined || patch.notProvided) clear(`job-${i}-rate`); }}
+              />
+              <div className="flex flex-wrap items-end gap-4">
+                <div className="flex items-end gap-2">
+                  <div style={{ width: 120 }}><Input label="Length" type="number" min={0} inputMode="numeric" value={j.length} onChange={(e) => setJob(i, { length: e.target.value })} /></div>
+                  <div style={{ width: 120 }}><Select label="Length unit" hideLabel options={LENGTH_UNITS} value={j.lengthUnit} onChange={(e) => setJob(i, { lengthUnit: e.target.value })} /></div>
+                </div>
+                <RadioGroup label="Job type" name={`job-type-${i}`} inline options={JOB_TYPES} value={j.type} onChange={(v) => setJob(i, { type: v })} />
+              </div>
+              <Textarea
+                label="Contributions and responsibilities"
+                rows={5}
+                value={j.duties}
+                onChange={(e) => setJob(i, { duties: e.target.value })}
+                helper={<>Cover what they were hired to do, what they were individually responsible for, and which technologies they used.</>}
+              />
+            </Card>
+          ))}
+          <Button variant="secondary" icon="add" disabled={jobs.length >= MAX_JOBS} onClick={() => setJobs((js) => [...js, emptyJob()])} style={{ alignSelf: "flex-start" }}>Another job</Button>
 
           <Card title="Next Opportunity" id="sec-next">
-            <div className="otto-field-row">
-              <Input label="What they want to make" value={wantPay} onChange={(e) => setWantPay(e.target.value)} helper="Annual salary or hourly rate." />
-              <Input label="Role they're targeting" value={target} onChange={(e) => setTarget(e.target.value)} />
+            <RadioGroup label="Job type" name="notice" options={NOTICE_OPTIONS} value={notice} onChange={setNotice} />
+            <div style={{ maxWidth: 320 }}>
+              <Input id="availability" label="Start availability" required type="date" value={availability} error={errors.availability} onChange={(e) => { setAvailability(e.target.value); clear("availability"); }} />
             </div>
-            <div className="otto-field-row">
-              <Input
-                label="When they can start"
-                type="date"
-                value={startDate}
-                onChange={(e) => { setNextStart(e.target.value); setNextStartTouched(true); }}
-                helper={startFromNotice ? "Filled in from the notice end date. Change it if they can start sooner or later." : undefined}
-              />
-              <Input label="Years of experience" type="number" min={0} max={60} inputMode="numeric" value={years} onChange={(e) => setYears(e.target.value)} />
+            <div className="otto-field">
+              <span className="otto-label">Workplace preference</span>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {WORKPLACES.map((w) => (
+                  <Checkbox key={w} label={w} checked={workplace.includes(w)} onChange={() => setWorkplace((x) => (x.includes(w) ? x.filter((y) => y !== w) : [...x, w]))} />
+                ))}
+              </div>
             </div>
+            <RateFields
+              idPrefix="next"
+              currency={next.currency} rate={next.rate} unit={next.unit} notProvided={next.notProvided}
+              error={errors["next-rate"]}
+              onChange={(patch) => { setNext((n) => ({ ...n, ...patch })); if (patch.rate !== undefined || patch.notProvided) clear("next-rate"); }}
+            />
           </Card>
 
-          <Card title="References" id="sec-references">
-            {!canRefs && <Notice icon="info">A recruiter completes references. They're required before this candidate can be submitted to a client.</Notice>}
-            {refs.map((r, i) => (
-              <fieldset key={i} className="flex flex-col gap-4" style={{ border: 0, margin: 0, padding: 0 }} disabled={!canRefs}>
-                <legend className="otto-label" style={{ marginBottom: 8 }}>Reference {i + 1}</legend>
-                <div className="otto-field-row">
-                  <Input id={`ref-${i}-name`} label="Name" required={canRefs} value={r.name} error={errors[`ref-${i}-name`]} onChange={(e) => { setRef(i, { name: e.target.value }); clear(`ref-${i}-name`); }} />
-                  <Select id={`ref-${i}-relationship`} label="How they know the candidate" required={canRefs} emptyOption options={RELATIONSHIPS} value={r.relationship} error={errors[`ref-${i}-relationship`]} onChange={(e) => { setRef(i, { relationship: e.target.value }); clear(`ref-${i}-relationship`); }} />
-                </div>
-                <div className="otto-field-row">
-                  <Input id={`ref-${i}-email`} label="Email" type="email" required={canRefs} value={r.email} error={errors[`ref-${i}-email`]} onChange={(e) => { setRef(i, { email: e.target.value }); clear(`ref-${i}-email`); }} />
-                  <Input label="Phone" type="tel" value={r.phone} onChange={(e) => setRef(i, { phone: e.target.value })} />
-                </div>
-                {i > 0 && canRefs && <Button variant="secondary" size="sm" onClick={() => setRefs((x) => x.filter((_, j) => j !== i))} style={{ alignSelf: "flex-start" }}>Remove reference {i + 1}</Button>}
-              </fieldset>
-            ))}
-            {canRefs && <Button variant="secondary" size="sm" icon="add" disabled={refs.length >= MAX_REFERENCES} onClick={() => setRefs((x) => [...x, emptyReference()])} style={{ alignSelf: "flex-start" }}>New reference</Button>}
-          </Card>
-
-          <Card title="Activity" id="sec-activity">
-            <div className="otto-field-row">
-              <Select id="activity-type" label="Activity type" required emptyOption options={ACTIVITY_TYPES} value={type} onChange={(e) => { setType(e.target.value); clear("type"); }} error={errors.type} />
-              <Input label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </div>
-            <Textarea id="activity-notes" label="Notes" required rows={5} value={notes} onChange={(e) => { setNotes(e.target.value); clear("notes"); }} error={errors.notes} />
+          <Card title="Recruiter Notes" id="sec-notes">
+            <Textarea label="Note" rows={4} value={recruiterNotes} onChange={(e) => setRecruiterNotes(e.target.value)} />
           </Card>
 
         </form>
