@@ -266,6 +266,7 @@ export function NewActivityPage() {
           <Card title="Attach a requisition" id="sec-requisition">
             <Autocomplete<Requisition>
               id="requisition"
+              searchOnly
               label="Requisition"
               required
               helper="Search by title, client or AM. The job summary and screening questions open beside the form."
