@@ -122,18 +122,17 @@
 .otto-card__header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px var(--otto-space-4); padding: var(--otto-space-4); background: var(--otto-surface-700); border-radius: var(--otto-radius-lg) var(--otto-radius-lg) 0 0; }
 .otto-card__body { padding: var(--otto-space-4); display: flex; flex-direction: column; gap: var(--otto-space-4); }
 
-/* attention ripple: soft filled halos spread out from behind the card and fade, then rest, until the viewer interacts */
+/* attention ripple: a soft filled halo spreads out from behind the card and fades, then rests, until the viewer interacts */
 @keyframes otto-ripple {
-  0% { box-shadow: 0 0 0 0 var(--otto-accent-200); opacity: .5; }
-  70%, 100% { box-shadow: 0 0 0 36px var(--otto-accent-200); opacity: 0; }
+  0% { box-shadow: 0 0 0 0 var(--otto-accent-200); opacity: .4; }
+  60%, 100% { box-shadow: 0 0 0 32px var(--otto-accent-200); opacity: 0; }
 }
 .otto-nudge { position: relative; isolation: isolate; border-radius: var(--otto-radius-lg); }
-.otto-nudge::before, .otto-nudge::after {
+.otto-nudge::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--otto-accent-200); pointer-events: none; opacity: 0;
-  animation: otto-ripple 2.8s ease-out 1s infinite;
+  animation: otto-ripple 3.6s ease-out 1s infinite;
 }
-.otto-nudge::after { animation-delay: 1.7s; }
-@media (prefers-reduced-motion: reduce) { .otto-nudge::before, .otto-nudge::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .otto-nudge::before { animation: none; } }
 
 /* contact strip (name | email | phone | link) */
 .otto-contact strong { font: var(--otto-text-subtitle); padding-right: var(--otto-space-4); border-right: 1px solid var(--otto-border); }
