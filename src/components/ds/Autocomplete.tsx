@@ -25,6 +25,8 @@ export interface AutocompleteProps<T> {
   value: T | null;
   onChange: (o: T | null) => void;
   noResultsText?: string;
+  /** Keeps the list closed until the user types, so nothing is suggested up front. */
+  searchOnly?: boolean;
   required?: boolean;
   /** Replaces helper text. */
   error?: ReactNode;
@@ -37,7 +39,7 @@ export interface AutocompleteProps<T> {
  * Searchable single select. The selection shows as a removable chip inside the field.
  * Keyboard: type to filter, Up/Down to move, Enter to pick, Escape to close, Backspace on an empty field removes the chip.
  */
-export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey, getLabel, getSearchText, renderOption, value, onChange, noResultsText = "No matches", required, error, helper, id: idProp }: AutocompleteProps<T>) {
+export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey, getLabel, getSearchText, renderOption, value, onChange, noResultsText = "No matches", searchOnly, required, error, helper, id: idProp }: AutocompleteProps<T>) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -54,6 +56,8 @@ export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey
     return options.filter((o) => (getSearchText ?? getLabel)(o).toLowerCase().includes(q));
   }, [options, query, getLabel, getSearchText]);
 
+  const showMenu = open && (!searchOnly || !!query.trim());
+
   const pick = (o: T) => {
     onChange(o);
     setQuery("");
@@ -64,7 +68,7 @@ export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => Math.min(a + 1, results.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
-    else if (e.key === "Enter" && open && results[active]) { e.preventDefault(); pick(results[active]!); }
+    else if (e.key === "Enter" && showMenu && results[active]) { e.preventDefault(); pick(results[active]!); }
     else if (e.key === "Escape") setOpen(false);
     else if (e.key === "Backspace" && !query && value) onChange(null);
   };
@@ -87,13 +91,13 @@ export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey
             ref={input}
             id={id}
             role="combobox"
-            aria-expanded={open}
+            aria-expanded={showMenu}
             aria-controls={`${id}-list`}
             aria-autocomplete="list"
             aria-required={required || undefined}
             aria-invalid={error ? true : undefined}
             aria-describedby={error || helper ? `${id}-msg` : undefined}
-            aria-activedescendant={open && results[active] ? `${id}-opt-${active}` : undefined}
+            aria-activedescendant={showMenu && results[active] ? `${id}-opt-${active}` : undefined}
             autoComplete="off"
             value={query}
             placeholder={value ? "" : placeholder}
@@ -103,7 +107,7 @@ export function Autocomplete<T>({ label, hideLabel, placeholder, options, getKey
             style={{ flex: "1 1 120px", minWidth: 0, height: 36, border: 0, outline: "none", background: "transparent", fontSize: 16 }}
           />
         </div>
-        {open && (
+        {showMenu && (
           <div className="otto-combobox__menu" style={{ display: "block", maxHeight: 360, overflowY: "auto" }}>
             <div role="listbox" id={`${id}-list`} aria-label={label}>
               {results.map((o, i) => (

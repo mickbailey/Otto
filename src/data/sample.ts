@@ -94,6 +94,127 @@ export const REQUISITIONS: Requisition[] = [
   { id: "REQ-31240", title: "Network Engineer, Distribution Centers", client: "Planet Express", location: "Irving, TX", type: "Contract · 12 mo", pay: "$70–$85/hr", am: "Alex Kiaya", hm: "Marcus Lee", cpfs: 5, submittals: 3, status: "Open", summary: "", questions: [] },
   { id: "REQ-31247", title: "WMS Integration Engineer", client: "Planet Express", location: "New York, NY · Remote OK", type: "Full-time", pay: "$130K–$155K", am: "Alex Kiaya", hm: "Emily Carter", cpfs: 7, submittals: 4, status: "Interviewing", summary: "", questions: [] },
   { id: "REQ-31253", title: "Junior Embedded Software Engineer", client: "Planet Express", location: "Dallas, TX", type: "Full-time", pay: "$85K–$100K", am: "Alex Kiaya", hm: "Emily Carter", cpfs: 3, submittals: 0, status: "On hold", summary: "", questions: [] },
+  // Engineering and product roles
+  {
+    id: "REQ-31401", title: "Senior Backend Engineer, Routing Platform", client: "Planet Express", location: "New York, NY", type: "Full-time", pay: "$160K–$185K",
+    am: "Alex Kiaya", hm: "Emily Carter", cpfs: 1, submittals: 0, status: "Open",
+    summary: "This person builds the services that plan delivery routes and keep arrival times accurate. The team is looking for strength in Go or Java, distributed systems, Postgres.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "Go or Java, distributed systems, Postgres, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31402", title: "Frontend Engineer, Dispatch Console", client: "Halden & Rowe Freight", location: "Newark, NJ", type: "Full-time", pay: "$130K–$155K",
+    am: "Jordan Ellis", hm: "Marcus Lee", cpfs: 2, submittals: 1, status: "Interviewing",
+    summary: "This person builds the web app dispatchers use all day to assign loads and watch shipments move. The team is looking for strength in React, TypeScript, performance with large tables.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "React, TypeScript, performance with large tables, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31403", title: "Full Stack Engineer, Driver App", client: "Redline Mobility", location: "Detroit, MI", type: "Full-time", pay: "$135K–$160K",
+    am: "Hannah Wilks", hm: "Priya Shah", cpfs: 3, submittals: 2, status: "Open",
+    summary: "This person builds the app and APIs drivers use for check-ins, inspections and proof of delivery. The team is looking for strength in React Native, Node.js, offline sync.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "React Native, Node.js, offline sync, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31404", title: "Data Engineer, Telematics", client: "Northstar", location: "Irving, TX", type: "Full-time", pay: "$140K–$165K",
+    am: "Stacy Jones", hm: "Sofia Chen", cpfs: 4, submittals: 0, status: "On hold",
+    summary: "This person builds the pipelines that turn raw device data into clean tables for analysts. The team is looking for strength in Python, SQL, Kafka or Spark.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "Python, SQL, Kafka or Spark, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31405", title: "Site Reliability Engineer", client: "Brightline Semiconductor", location: "San Jose, CA", type: "Full-time", pay: "$170K–$195K",
+    am: "Alex Kiaya", hm: "Priya Shah", cpfs: 5, submittals: 1, status: "Open",
+    summary: "This person keeps the factory's internal systems up and makes incidents shorter and rarer. The team is looking for strength in Kubernetes, Terraform, on-call experience.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "Kubernetes, Terraform, on-call experience, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31406", title: "QA Automation Engineer", client: "Planet Express", location: "Dallas, TX", type: "Full-time", pay: "$105K–$125K",
+    am: "Jordan Ellis", hm: "Taylor Lee", cpfs: 1, submittals: 2, status: "Interviewing",
+    summary: "This person writes the automated tests that catch problems before a release reaches the fleet. The team is looking for strength in Playwright or Cypress, API testing, CI.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "Playwright or Cypress, API testing, CI, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31407", title: "Senior Product Manager, Shipment Tracking", client: "Planet Express", location: "New York, NY", type: "Full-time", pay: "$165K–$190K",
+    am: "Hannah Wilks", hm: "Dana Copper", cpfs: 2, submittals: 0, status: "Open",
+    summary: "This person owns the roadmap for how customers follow a package from pickup to delivery. The team is looking for strength in B2B product management, logistics, customer research.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "B2B product management, logistics, customer research, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31408", title: "Product Designer, Driver Experience", client: "Redline Mobility", location: "Detroit, MI", type: "Full-time", pay: "$125K–$150K",
+    am: "Stacy Jones", hm: "Priya Shah", cpfs: 3, submittals: 1, status: "On hold",
+    summary: "This person designs the screens drivers use on the road, where every tap has to be quick and safe. The team is looking for strength in mobile design, Figma, usability testing.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "mobile design, Figma, usability testing, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31409", title: "Technical Product Manager, Integrations", client: "Halden & Rowe Freight", location: "Newark, NJ", type: "Full-time", pay: "$150K–$175K",
+    am: "Alex Kiaya", hm: "Marcus Lee", cpfs: 4, submittals: 2, status: "Open",
+    summary: "This person owns the APIs and partner connections that bring carrier and warehouse data together. The team is looking for strength in APIs, EDI, working closely with engineers.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "APIs, EDI, working closely with engineers, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31410", title: "Product Analyst, Fleet Insights", client: "Northstar", location: "Irving, TX", type: "Full-time", pay: "$95K–$115K",
+    am: "Jordan Ellis", hm: "Sofia Chen", cpfs: 5, submittals: 0, status: "Interviewing",
+    summary: "This person studies how fleet managers use the product and tells the team what to build next. The team is looking for strength in SQL, experiment design, clear writing.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "SQL, experiment design, clear writing, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31411", title: "Principal Product Designer, Design Systems", client: "Brightline Semiconductor", location: "San Jose, CA", type: "Full-time", pay: "$180K–$210K",
+    am: "Hannah Wilks", hm: "Priya Shah", cpfs: 1, submittals: 1, status: "Open",
+    summary: "This person leads the shared components and patterns behind the company's internal tools. The team is looking for strength in design systems, accessibility, mentoring.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "design systems, accessibility, mentoring, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
+  {
+    id: "REQ-31412", title: "Associate Product Manager, Warehouse Tools", client: "Planet Express", location: "Red Oak, TX", type: "Full-time", pay: "$90K–$110K",
+    am: "Stacy Jones", hm: "Danielle Johnson", cpfs: 2, submittals: 2, status: "On hold",
+    summary: "This person helps ship the tools warehouse teams use to receive, pick and load packages. The team is looking for strength in curiosity, user interviews, writing requirements.",
+    questions: [
+      { topic: "Experience", question: "Tell me about the most similar work you've done. What part did you own?", listenFor: "curiosity, user interviews, writing requirements, with a specific example." },
+      { topic: "Impact", question: "What's something you shipped that you're proud of, and how did you know it worked?", listenFor: "a real outcome, ideally with numbers, and credit shared with the team." },
+      { topic: "Collaboration", question: "Tell me about a time you disagreed with a teammate on an approach. What happened?", listenFor: "listening, evidence over opinion and a clear resolution." },
+    ],
+  },
 ];
 
 export interface Candidate {
